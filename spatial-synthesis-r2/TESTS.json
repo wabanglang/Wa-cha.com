@@ -1,0 +1,698 @@
+{
+  "artifact": "WA-CHA-Spatial-Synthesis-R2.html",
+  "artifact_sha256": "ef0aaf97751a0206433f14801e3ff22e64f2662412072628cd429f8ad91e2a73",
+  "browser": "Headless Chromium; HTML injected into blank document; actual Playwright locator clicks; no persistent origin or production network requests. Screenshots taken with motion paused for stable capture.",
+  "test_count": 136,
+  "passed": 136,
+  "results": [
+    {
+      "viewport": "320x568",
+      "test": "viewport containment",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "all nodes and controls within viewport",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "no orbit node overlap",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "animated galaxy",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "floating fact stays in viewport if visible",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "pause",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "regeneration",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "resume",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "question original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "question next scene",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "question focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "thread original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "thread next scene",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "thread focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "orchestra original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "orchestra next scene",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "orchestra focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "procedure original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "procedure next scene",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "procedure focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "kinetic gallery four lessons",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "ASCII cinema gallery",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "six depth layers diagram",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "background remains animated in overlay",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "depth Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "Harvest source limitation",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "tracer controls",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "Qoin honest local mode",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "Qoin opens original wallet",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "wallet closes",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "central dedication preserved",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "original fact preserved",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "fact Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "320x568",
+      "test": "no JavaScript runtime errors",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "viewport containment",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "all nodes and controls within viewport",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "no orbit node overlap",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "animated galaxy",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "floating fact stays in viewport if visible",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "pause",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "regeneration",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "resume",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "question original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "question next scene",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "question focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "thread original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "thread next scene",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "thread focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "orchestra original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "orchestra next scene",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "orchestra focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "procedure original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "procedure next scene",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "procedure focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "kinetic gallery four lessons",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "ASCII cinema gallery",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "six depth layers diagram",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "background remains animated in overlay",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "depth Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "Harvest source limitation",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "tracer controls",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "Qoin honest local mode",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "Qoin opens original wallet",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "wallet closes",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "central dedication preserved",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "original fact preserved",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "fact Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "390x844",
+      "test": "no JavaScript runtime errors",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "viewport containment",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "all nodes and controls within viewport",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "no orbit node overlap",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "animated galaxy",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "floating fact stays in viewport if visible",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "pause",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "regeneration",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "resume",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "question original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "question next scene",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "question focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "thread original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "thread next scene",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "thread focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "orchestra original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "orchestra next scene",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "orchestra focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "procedure original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "procedure next scene",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "procedure focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "kinetic gallery four lessons",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "ASCII cinema gallery",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "six depth layers diagram",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "background remains animated in overlay",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "depth Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "Harvest source limitation",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "tracer controls",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "Qoin honest local mode",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "Qoin opens original wallet",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "wallet closes",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "central dedication preserved",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "original fact preserved",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "fact Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "844x390",
+      "test": "no JavaScript runtime errors",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "viewport containment",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "all nodes and controls within viewport",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "no orbit node overlap",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "animated galaxy",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "floating fact stays in viewport if visible",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "pause",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "regeneration",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "resume",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "question original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "question next scene",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "question focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "thread original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "thread next scene",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "thread focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "orchestra original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "orchestra next scene",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "orchestra focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "procedure original script scene 1",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "procedure next scene",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "procedure focus returned",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "kinetic gallery four lessons",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "ASCII cinema gallery",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "six depth layers diagram",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "background remains animated in overlay",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "depth Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "Harvest source limitation",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "tracer controls",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "Qoin honest local mode",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "Qoin opens original wallet",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "wallet closes",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "central dedication preserved",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "original fact preserved",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "fact Escape closes",
+      "pass": true
+    },
+    {
+      "viewport": "1440x900",
+      "test": "no JavaScript runtime errors",
+      "pass": true
+    }
+  ],
+  "not_run": [
+    "physical iOS Safari",
+    "production source parity",
+    "real Qoin payment or balance",
+    "local wallet persistence across sessions",
+    "production Lighthouse and FPS measurement",
+    "original film asset parity",
+    "long duration tracer rarity and collection"
+  ]
+}
