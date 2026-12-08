@@ -1,0 +1,3154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>WA-CHA!^*+ | ASCII Galaxy · Spatial Synthesis R2</title>
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#02030a">
+  <!--
+  AUTHOR: Douglas W. T. Jackson
+  BRAILLE_SIGNATURE: ⠠⠠⠁⠥⠞⠓⠕⠗⠀⠒⠀⠠⠙⠕⠥⠛⠇⠁⠎⠀⠠⠺⠲⠀⠠⠞⠲⠂⠀⠠⠚⠁⠉⠅⠎⠕⠝⠀⠁⠇⠇⠀⠗⠊⠛⠓⠞⠎⠀⠗⠑⠎⠑⠗⠧⠑⠙⠲
+  LEGAL_STATUS: user-supplied attribution phrase; not independently verified legal advice
+  -->
+  <style>
+    :root {
+      --bg: #02030a;
+      --text: rgba(247,250,255,.98);
+      --muted: rgba(223,233,255,.78);
+      --accent: rgba(177,212,255,.96);
+      --tracker-stroke: rgba(214,233,255,.92);
+      --tracker-glow: rgba(135,190,255,.38);
+      --panel: rgba(11,16,29,.18);
+      --panel-border: rgba(255,255,255,.17);
+      --shadow: rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      touch-action: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+    body {
+      min-height: 100svh;
+      min-height: 100dvh;
+      color: var(--text);
+    }
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100svh;
+      height: 100dvh;
+      overflow: hidden;
+      animation: sceneZoom 22s cubic-bezier(.22,.61,.36,1) infinite alternate;
+      transform-origin: 58% 49%;
+      will-change: transform;
+    }
+    @keyframes sceneZoom {
+      from { transform: scale(1); }
+      to { transform: scale(1.065); }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      cursor: pointer;
+    }
+    .ui { position: absolute; inset: 0; pointer-events: none; }
+
+    .tracer-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .tracer-token {
+      position: absolute;
+      left: var(--x, 50%);
+      top: var(--y, 50%);
+      min-width: 28px;
+      min-height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.72);
+      background: rgba(255,255,255,.08);
+      color: rgba(255,255,255,.96);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .04em;
+      pointer-events: auto;
+      cursor: pointer;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.68) rotate(var(--rot, 0deg));
+      animation: tracerLife var(--life, 5200ms) cubic-bezier(.22,.61,.36,1) forwards;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .tracer-token::before,
+    .tracer-token::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .tracer-token::after {
+      inset: 5px;
+      border: 1px dashed currentColor;
+      opacity: .30;
+    }
+
+    .tracer-token.white {
+      color: rgba(255,255,255,.98);
+      border-color: rgba(255,255,255,.82);
+      background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.95), rgba(255,255,255,.24) 32%, rgba(255,255,255,.04) 74%);
+      box-shadow: 0 0 12px rgba(255,255,255,.72), 0 0 34px rgba(158,206,255,.25);
+      text-shadow: 0 0 7px rgba(255,255,255,.88);
+    }
+
+    .tracer-token.gold {
+      color: rgba(89,48,6,.98);
+      border-color: rgba(255,232,141,.98);
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255,255,255,.74), rgba(255,255,255,0) 24%),
+        radial-gradient(circle, rgba(255,239,160,1), rgba(255,198,45,.98) 48%, rgba(174,96,10,.96) 100%);
+      box-shadow: 0 0 16px rgba(255,220,86,.80), 0 0 42px rgba(148,72,255,.24);
+      text-shadow: 0 1px 0 rgba(255,242,178,.34);
+    }
+
+    .tracer-token.purple {
+      color: rgba(255,241,255,.98);
+      border-color: rgba(214,154,255,.90);
+      background:
+        radial-gradient(circle at 35% 24%, rgba(255,255,255,.36), rgba(255,255,255,0) 28%),
+        linear-gradient(135deg, rgba(97,44,173,.92), rgba(194,74,255,.72), rgba(255,204,91,.28));
+      box-shadow: 0 0 14px rgba(188,90,255,.66), 0 0 38px rgba(255,216,92,.20);
+      text-shadow: 0 0 8px rgba(236,183,255,.84);
+    }
+
+    .tracer-token.black {
+      min-width: 20px;
+      min-height: 20px;
+      border-radius: 4px;
+      color: rgba(9,12,18,.98);
+      border: .15px solid rgba(121,232,255,.96);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0,0,0,.98), rgba(0,0,0,.90) 62%, rgba(12,20,33,.78) 100%);
+      box-shadow:
+        0 0 0 .15px rgba(205,249,255,.78),
+        0 0 5px rgba(111,230,255,.72),
+        0 0 12px rgba(143,82,255,.44),
+        0 0 22px rgba(0,0,0,.72);
+      filter: saturate(150%);
+    }
+
+    .tracer-token.black::after {
+      inset: 3px;
+      border: .15px solid rgba(207,253,255,.42);
+      opacity: .70;
+    }
+
+    .tracer-token:hover,
+    .tracer-token:focus-visible {
+      outline: none;
+      animation-play-state: paused;
+      transform: translate(-50%, -50%) scale(1.08) rotate(var(--rot, 0deg));
+      z-index: 4;
+    }
+
+    @keyframes tracerLife {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.42) rotate(var(--rot, 0deg)); }
+      12% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(var(--rot, 0deg)); }
+      74% { opacity: .96; }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(.72) rotate(calc(var(--rot, 0deg) + 24deg)); }
+    }
+
+
+
+
+    .tracer-token {
+      opacity: var(--opacity, 1);
+      transform: translate(-50%, -50%) scale(var(--scale, 1)) rotate(var(--rot, 0deg));
+      animation: none;
+      transition: filter .18s ease;
+      will-change: left, top, opacity, transform;
+    }
+
+    .tracer-glyph {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      min-width: 100%;
+      min-height: 100%;
+      padding: 0 5px;
+    }
+
+    .tracer-label {
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 5px);
+      transform: translateX(-50%);
+      max-width: 130px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      color: currentColor;
+      font-size: 8px;
+      line-height: 1.05;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: .72;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .tracer-token.gold .tracer-label {
+      color: rgba(255,232,152,.98);
+      border-color: rgba(255,222,105,.22);
+      background: rgba(33,18,4,.28);
+    }
+
+    .tracer-token.purple .tracer-label {
+      color: rgba(238,208,255,.98);
+      border-color: rgba(214,154,255,.22);
+      background: rgba(22,8,42,.30);
+    }
+
+    .tracer-token.black .tracer-label {
+      display: none;
+    }
+
+    .tracer-echo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 72px;
+      transform: translate(-50%, -50%);
+      color: rgba(173,244,255,.48);
+      font-size: 8px;
+      line-height: 1;
+      letter-spacing: .12em;
+      text-shadow: 0 0 4px rgba(124,234,255,.68), 0 0 10px rgba(142,83,255,.38);
+      opacity: var(--echoOpacity, .42);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+
+
+
+    .tracer-token {
+      width: 30px !important;
+      height: 30px !important;
+      min-width: 30px !important;
+      min-height: 30px !important;
+      padding: 0 !important;
+      border-radius: 5px !important;
+      background: transparent !important;
+      box-shadow: 0 0 10px currentColor !important;
+      font: 800 15px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+      text-shadow: 0 0 8px currentColor !important;
+    }
+
+    .tracer-token::before,
+    .tracer-token::after {
+      background: transparent !important;
+    }
+
+    .tracer-token::before {
+      inset: -4px;
+      border: 1px solid currentColor;
+      opacity: .22;
+      filter: blur(1px);
+    }
+
+    .tracer-token::after {
+      inset: 4px;
+      border: .5px dashed currentColor;
+      opacity: .26;
+    }
+
+    .tracer-token.white {
+      color: rgba(255,255,255,.98) !important;
+      border-color: rgba(255,255,255,.98) !important;
+      background: transparent !important;
+    }
+
+    .tracer-token.gold {
+      color: rgba(255,222,82,.98) !important;
+      border-color: rgba(255,222,82,.98) !important;
+      background: transparent !important;
+    }
+
+    .tracer-token.purple {
+      color: rgba(210,132,255,.98) !important;
+      border-color: rgba(210,132,255,.98) !important;
+      background: transparent !important;
+    }
+
+    .tracer-token.black {
+      color: rgba(121,232,255,.96) !important;
+      border: .15px solid rgba(121,232,255,.96) !important;
+      background: transparent !important;
+      box-shadow: 0 0 0 .15px rgba(205,249,255,.78), 0 0 7px rgba(111,230,255,.70), 0 0 14px rgba(143,82,255,.36) !important;
+    }
+
+    .tracer-glyph {
+      color: currentColor !important;
+      font-size: 15px !important;
+      line-height: 1 !important;
+      text-shadow: 0 0 8px currentColor !important;
+    }
+
+    .tracer-label,
+    .tracer-echo {
+      display: none !important;
+    }
+    .wallet-button {
+      position: absolute;
+      right: max(10px, calc(env(safe-area-inset-right) + 10px));
+      bottom: max(10px, calc(env(safe-area-inset-bottom) + 10px));
+      min-width: 62px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,224,108,.42);
+      background:
+        radial-gradient(circle at 24% 22%, rgba(255,255,255,.26), rgba(255,255,255,0) 34%),
+        linear-gradient(135deg, rgba(255,211,70,.20), rgba(47,20,82,.26));
+      color: rgba(255,238,178,.98);
+      box-shadow:
+        0 0 12px rgba(255,210,74,.25),
+        0 0 28px rgba(154,83,255,.18),
+        0 0 0 1px rgba(255,255,255,.04) inset;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 7;
+      font: 800 11px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .08em;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wallet-button:focus-visible {
+      outline: none;
+      border-color: rgba(255,239,170,.82);
+      box-shadow:
+        0 0 14px rgba(255,218,88,.38),
+        0 0 36px rgba(160,88,255,.25),
+        0 0 0 1px rgba(255,255,255,.08) inset;
+    }
+
+    .wallet-glyph {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      color: rgba(96,53,6,.96);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,.74), rgba(255,255,255,0) 28%),
+        linear-gradient(135deg, rgba(255,238,158,1), rgba(255,194,35,.98) 56%, rgba(163,89,10,.96));
+      box-shadow:
+        inset 0 0 0 1px rgba(255,245,188,.38),
+        0 0 10px rgba(255,216,88,.44);
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+
+    .wallet-count {
+      min-width: 1.8em;
+      text-align: right;
+    }
+
+    .wallet-button.wallet-flash .wallet-glyph {
+      animation: walletCoinFlash .54s ease-out 1;
+    }
+
+    @keyframes walletCoinFlash {
+      0% { transform: scale(1); filter: brightness(1); }
+      40% { transform: scale(1.28); filter: brightness(1.55); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .wallet-panel {
+      position: absolute;
+      right: max(10px, calc(env(safe-area-inset-right) + 10px));
+      bottom: max(50px, calc(env(safe-area-inset-bottom) + 50px));
+      width: min(92vw, 430px);
+      max-height: min(58svh, 430px);
+      max-height: min(58dvh, 430px);
+      border-radius: 18px;
+      border: 1px solid rgba(255,224,108,.22);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(255,215,86,.14), rgba(255,215,86,0) 38%),
+        linear-gradient(180deg, rgba(10,14,28,.44), rgba(7,9,18,.24));
+      color: var(--text);
+      box-shadow:
+        0 20px 80px rgba(0,0,0,.38),
+        0 0 32px rgba(255,214,84,.13),
+        0 0 44px rgba(152,78,255,.12),
+        0 0 0 1px rgba(255,255,255,.04) inset;
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      opacity: 0;
+      transform: translateY(8px) scale(.985);
+      transition: opacity .22s ease, transform .22s cubic-bezier(.22,.61,.36,1);
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 7;
+    }
+
+    .wallet-panel.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .wallet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 12px 8px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .wallet-title {
+      display: block;
+      color: rgba(255,228,126,.98);
+      font-size: 11px;
+      line-height: 1.1;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(255,218,82,.42), 0 0 18px rgba(158,87,255,.26);
+    }
+
+    .wallet-subtitle {
+      display: block;
+      margin-top: 4px;
+      color: rgba(223,233,255,.62);
+      font-size: 9px;
+      line-height: 1.2;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .wallet-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wallet-action {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.13);
+      color: rgba(247,250,255,.88);
+      background: rgba(255,255,255,.045);
+      min-width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      padding: 0 8px;
+      font: 800 10px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wallet-action:hover,
+    .wallet-action:focus-visible {
+      outline: none;
+      border-color: rgba(255,224,108,.32);
+      background: rgba(255,255,255,.075);
+    }
+
+    .wallet-action[disabled] {
+      opacity: .38;
+      cursor: not-allowed;
+      filter: saturate(.55);
+    }
+
+    .wallet-combine:not([disabled]) {
+      color: rgba(255,229,126,.98);
+      border-color: rgba(255,224,108,.38);
+      box-shadow: 0 0 14px rgba(255,214,84,.14), 0 0 20px rgba(152,78,255,.10);
+    }
+
+    .wallet-items {
+      max-height: calc(min(58svh, 430px) - 54px);
+      max-height: calc(min(58dvh, 430px) - 54px);
+      overflow: auto;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 9px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .wallet-empty {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 18px 12px 20px;
+      color: rgba(223,233,255,.66);
+      font-size: 12px;
+      line-height: 1.55;
+      text-align: center;
+    }
+
+    .wallet-item {
+      appearance: none;
+      position: relative;
+      min-height: 102px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.035);
+      padding: 8px;
+      margin: 0;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 0 0 1px rgba(255,255,255,.02) inset, 0 0 18px rgba(255,255,255,.04);
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wallet-item::before {
+      content: attr(data-glyph);
+      position: absolute;
+      right: 7px;
+      top: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      opacity: .94;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .wallet-item.white {
+      color: rgba(255,255,255,.96);
+      border-color: rgba(255,255,255,.36);
+      background: radial-gradient(circle at 18% 14%, rgba(255,255,255,.20), rgba(255,255,255,.045) 56%, rgba(255,255,255,.018));
+    }
+    .wallet-item.gold {
+      color: rgba(255,230,132,.98);
+      border-color: rgba(255,222,105,.44);
+      background: radial-gradient(circle at 18% 14%, rgba(255,220,82,.22), rgba(255,214,84,.060) 58%, rgba(28,16,3,.18));
+      box-shadow: 0 0 18px rgba(255,214,84,.12), 0 0 28px rgba(152,78,255,.08);
+    }
+    .wallet-item.purple {
+      color: rgba(231,194,255,.98);
+      border-color: rgba(214,154,255,.38);
+      background: radial-gradient(circle at 18% 14%, rgba(180,88,255,.22), rgba(160,84,255,.060) 58%, rgba(13,5,26,.18));
+      box-shadow: 0 0 18px rgba(160,84,255,.12);
+    }
+    .wallet-item.black {
+      color: rgba(174,244,255,.96);
+      border: .15px solid rgba(121,232,255,.74);
+      background: radial-gradient(circle at 18% 14%, rgba(78,190,255,.08), rgba(0,0,0,.42) 62%, rgba(0,0,0,.24));
+      box-shadow: 0 0 0 .15px rgba(205,249,255,.52), 0 0 9px rgba(111,230,255,.20), 0 0 18px rgba(143,82,255,.12);
+    }
+
+    .wallet-item:focus-visible,
+    .wallet-item:hover {
+      outline: none;
+      transform: translateY(-1px);
+      border-color: rgba(255,245,190,.54);
+    }
+
+    .wallet-item.selected {
+      border-color: rgba(255,248,190,.86);
+      box-shadow:
+        0 0 0 1px rgba(255,248,190,.32) inset,
+        0 0 18px rgba(255,214,84,.22),
+        0 0 30px rgba(152,78,255,.16);
+    }
+
+    .wallet-item.selected::after {
+      content: "✓";
+      position: absolute;
+      left: 7px;
+      top: 6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      color: rgba(5,8,16,.96);
+      background: rgba(255,238,150,.96);
+      box-shadow: 0 0 12px rgba(255,214,84,.38);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .wallet-item.composite {
+      grid-column: span 2;
+      min-height: 214px;
+      color: rgba(255,235,166,.98);
+      border-color: rgba(255,230,144,.48);
+      background:
+        linear-gradient(90deg, var(--qoinStripeA, rgba(255,255,255,.18)), transparent 18%, transparent 82%, var(--qoinStripeB, rgba(160,84,255,.22))),
+        radial-gradient(circle at 16% 10%, rgba(255,220,82,.20), rgba(160,84,255,.10) 52%, rgba(3,5,12,.26));
+      box-shadow:
+        0 0 24px rgba(255,214,84,.16),
+        0 0 36px rgba(152,78,255,.14),
+        0 0 0 1px rgba(255,255,255,.04) inset;
+    }
+
+    .wallet-item.mixed {
+      color: rgba(255,238,178,.98);
+      border-color: rgba(255,238,178,.54);
+      background:
+        conic-gradient(from 45deg, rgba(255,255,255,.14), rgba(255,214,84,.18), rgba(160,84,255,.18), rgba(90,220,255,.12), rgba(255,255,255,.14)),
+        linear-gradient(180deg, rgba(10,14,28,.28), rgba(5,7,14,.20));
+    }
+
+    .wallet-item-controls {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .wallet-mini-action {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.14);
+      color: currentColor;
+      background: rgba(0,0,0,.22);
+      min-height: 24px;
+      border-radius: 5px;
+      padding: 0 7px;
+      font: 800 8px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wallet-mini-action:hover,
+    .wallet-mini-action:focus-visible {
+      outline: none;
+      border-color: rgba(255,245,190,.44);
+      background: rgba(255,255,255,.08);
+    }
+
+    .wallet-composite-sources {
+      display: block;
+      margin-top: 7px;
+      color: rgba(223,233,255,.58);
+      font-size: 8px;
+      line-height: 1.35;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .wallet-item-top {
+      display: block;
+      margin: 0 26px 5px 0;
+    }
+
+    .wallet-item-title {
+      margin: 0;
+      color: currentColor;
+      font-size: 10px;
+      line-height: 1.2;
+      text-wrap: balance;
+    }
+
+    .wallet-item-type {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      color: currentColor;
+      background: rgba(0,0,0,.24);
+      border: 1px solid rgba(255,255,255,.10);
+      font-size: 7px;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+    }
+
+    .wallet-item-body {
+      margin: 0;
+      color: rgba(223,233,255,.72);
+      font-size: 9px;
+      line-height: 1.35;
+      white-space: normal;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .wallet-item-time {
+      display: block;
+      margin-top: 7px;
+      color: rgba(223,233,255,.42);
+      font-size: 7px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .opening-token {
+      position: absolute;
+      top: max(14px, calc(env(safe-area-inset-top) + 10px));
+      right: 14px;
+      width: 84px;
+      height: 108px;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      -webkit-tap-highlight-color: transparent;
+      z-index: 4;
+    }
+    .opening-token:focus-visible { outline: none; }
+    .opening-token-core {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      display: block;
+      filter:
+        drop-shadow(0 0 10px rgba(255,220,92,.85))
+        drop-shadow(0 0 24px rgba(176,84,255,.34))
+        drop-shadow(0 0 44px rgba(255,184,54,.30));
+      animation: openingCoinFloat 3.8s ease-in-out infinite;
+      transform-style: preserve-3d;
+    }
+    .coin-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      backface-visibility: hidden;
+      border: 1px solid rgba(255,236,173,.95);
+      background:
+        radial-gradient(circle at 30% 28%, rgba(255,255,255,.70), rgba(255,255,255,0) 22%),
+        radial-gradient(circle at 35% 30%, rgba(255,248,208,.92), rgba(255,220,110,.96) 26%, rgba(255,191,40,.98) 48%, rgba(203,132,16,1) 74%, rgba(120,76,6,1) 100%);
+      box-shadow:
+        inset 0 0 0 2px rgba(255,242,194,.44),
+        inset 0 0 14px rgba(255,248,208,.34),
+        inset 0 0 34px rgba(179,102,18,.34),
+        0 0 18px rgba(255,220,92,.70),
+        0 0 40px rgba(145,72,255,.24);
+      overflow: hidden;
+    }
+    .coin-face::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(133,77,10,.45);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,236,162,.26),
+        0 0 10px rgba(255,235,150,.18);
+      pointer-events: none;
+    }
+    .coin-face::after {
+      content: "";
+      position: absolute;
+      inset: 16px;
+      border-radius: 999px;
+      border: 1px dashed rgba(126,72,9,.36);
+      opacity: .75;
+      pointer-events: none;
+    }
+    .coin-front { transform: rotateY(0deg); }
+    .coin-back { transform: rotateY(180deg); }
+    .coin-ascii {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      line-height: 1.02;
+      text-align: center;
+      white-space: pre-line;
+      color: rgba(106,58,8,.95);
+      text-shadow:
+        0 1px 0 rgba(255,241,178,.30),
+        0 0 2px rgba(122,68,8,.24);
+      letter-spacing: .06em;
+      transform: translateY(.5px);
+      font-weight: 700;
+    }
+    .opening-token-label {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 9px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(255,238,184,.96);
+      background: rgba(33,18,4,.34);
+      border: 1px solid rgba(255,221,115,.24);
+      box-shadow:
+        0 0 12px rgba(255,214,84,.18),
+        0 0 28px rgba(148,78,255,.12);
+    }
+    .opening-token:hover .opening-token-core,
+    .opening-token:focus-visible .opening-token-core {
+      animation-duration: 2.6s;
+      transform: scale(1.04);
+    }
+    @keyframes openingCoinFloat {
+      0% { transform: translateY(0px) rotateY(0deg) scale(1); }
+      25% { transform: translateY(-2px) rotateY(90deg) scale(1.015); }
+      50% { transform: translateY(0px) rotateY(180deg) scale(1); }
+      75% { transform: translateY(2px) rotateY(270deg) scale(1.015); }
+      100% { transform: translateY(0px) rotateY(360deg) scale(1); }
+    }
+    .hint {
+      position: absolute;
+      top: max(12px, calc(env(safe-area-inset-top) + 8px));
+      right: 12px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      color: rgba(224,235,255,.58);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .tracker {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0;
+      height: 0;
+      pointer-events: auto;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: inherit;
+      cursor: pointer;
+      transform: translate(-9999px, -9999px);
+      opacity: 0;
+      transition: opacity .25s ease;
+      -webkit-tap-highlight-color: transparent;
+      z-index: 5;
+    }
+    .tracker.visible { opacity: 1; }
+    .tracker.marketing-pulse .tracker-box,
+    .tracker.marketing-pulse .tracker-box::after {
+      border-color: rgba(255, 219, 102, .98);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,.18), rgba(255,255,255,0) 34%),
+        linear-gradient(135deg, rgba(255,215,75,.18), rgba(156,74,255,.16));
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,.05) inset,
+        0 0 18px rgba(255, 215, 75, .72),
+        0 0 34px rgba(158, 87, 255, .58),
+        0 0 58px rgba(255, 186, 48, .30);
+    }
+    .tracker.marketing-pulse .tracker-box::after { animation: goldPurplePulse 1.65s ease-out infinite; }
+    .tracker.marketing-pulse .tracker-dot {
+      background: rgba(255,245,205,.98);
+      box-shadow:
+        0 0 10px rgba(255,245,205,.98),
+        0 0 22px rgba(255,211,72,.84),
+        0 0 34px rgba(160,84,255,.64);
+    }
+    .tracker.marketing-pulse .tracker-line {
+      background: linear-gradient(90deg, rgba(255,224,96,.95), rgba(166,85,255,.64), rgba(166,85,255,0));
+    }
+    .tracker.marketing-pulse .tracker-card {
+      border-color: rgba(255,218,92,.34);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255,216,86,.16), rgba(255,216,86,0) 34%),
+        linear-gradient(180deg, rgba(120,54,180,.18), rgba(12,9,24,.10));
+      box-shadow:
+        0 18px 60px rgba(0,0,0,.28),
+        0 0 22px rgba(255,214,84,.20),
+        0 0 42px rgba(152,78,255,.18),
+        0 0 0 1px rgba(255,255,255,.04) inset;
+    }
+    .tracker.marketing-pulse .tracker-kicker {
+      color: rgba(255,226,111,.98);
+      text-shadow:
+        0 0 9px rgba(255,218,82,.70),
+        0 0 18px rgba(158,87,255,.45);
+    }
+    @keyframes goldPurplePulse {
+      0% {
+        transform: scale(1);
+        opacity: .98;
+        box-shadow:
+          0 0 18px rgba(255,215,75,.70),
+          0 0 34px rgba(158,87,255,.54);
+      }
+      100% {
+        transform: scale(2.05);
+        opacity: 0;
+        box-shadow:
+          0 0 38px rgba(255,215,75,.50),
+          0 0 74px rgba(158,87,255,.40);
+      }
+    }
+    .tracker-box,
+    .tracker-box::after {
+      position: absolute;
+      left: -13px;
+      top: -13px;
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid var(--tracker-stroke);
+      content: "";
+      box-shadow: 0 0 0 1px rgba(255,255,255,.03) inset, 0 0 18px var(--tracker-glow);
+      background: rgba(255,255,255,.02);
+    }
+    .tracker-box::after { animation: trackerPulse 1.8s ease-out infinite; }
+    @keyframes trackerPulse {
+      0% { transform: scale(1); opacity: .95; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+    .tracker-dot {
+      position: absolute;
+      left: -2px;
+      top: -2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 0 8px rgba(255,255,255,.92), 0 0 16px var(--tracker-glow);
+    }
+    .tracker-line {
+      position: absolute;
+      left: 13px;
+      top: 12px;
+      width: 26px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(214,233,255,.8), rgba(214,233,255,0));
+      transform-origin: left center;
+    }
+    .tracker-card {
+      position: absolute;
+      left: 38px;
+      top: -16px;
+      min-width: min(56vw, 320px);
+      max-width: min(72vw, 360px);
+      padding: 10px 12px 11px;
+      border-radius: 14px;
+      border: 1px solid var(--panel-border);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      color: var(--text);
+      text-align: left;
+      backdrop-filter: blur(12px) saturate(125%);
+      -webkit-backdrop-filter: blur(12px) saturate(125%);
+      box-shadow: 0 16px 42px rgba(0,0,0,.22), 0 0 0 1px rgba(255,255,255,.03) inset;
+      transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+    }
+    .tracker:hover .tracker-card,
+    .tracker:focus-visible .tracker-card {
+      transform: translateY(-1px);
+      border-color: rgba(220,236,255,.28);
+      box-shadow: 0 18px 52px rgba(0,0,0,.25), 0 0 0 1px rgba(255,255,255,.05) inset;
+    }
+    .tracker:focus-visible { outline: none; }
+    .tracker-kicker {
+      display: block;
+      color: var(--accent);
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      opacity: .9;
+    }
+    .tracker-text {
+      display: block;
+      font-size: clamp(12px, 2.4vw, 14px);
+      line-height: 1.38;
+      text-wrap: balance;
+      color: var(--text);
+    }
+    .backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,.06);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s ease;
+    }
+    .backdrop.show { opacity: 1; pointer-events: auto; }
+    .popover {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(92vw, 720px);
+      transform: translate(-50%, -50%) scale(.965);
+      opacity: 0;
+      pointer-events: none;
+      padding: 19px 18px 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: linear-gradient(180deg, rgba(10,14,28,.22), rgba(10,14,28,.10));
+      backdrop-filter: blur(18px) saturate(130%);
+      -webkit-backdrop-filter: blur(18px) saturate(130%);
+      box-shadow: 0 18px 80px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.04) inset;
+      transition: opacity .34s ease, transform .34s cubic-bezier(.22,.61,.36,1);
+    }
+    .popover.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .popover-kicker {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      opacity: .9;
+    }
+    .close-btn {
+      appearance: none;
+      border: 1px solid rgba(255,255,255,.16);
+      color: var(--text);
+      background: rgba(255,255,255,.05);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      font: inherit;
+      cursor: pointer;
+      line-height: 1;
+      transition: transform .22s ease, background .22s ease, border-color .22s ease;
+    }
+    .close-btn:hover,
+    .close-btn:focus-visible {
+      transform: scale(1.03);
+      background: rgba(255,255,255,.08);
+      border-color: rgba(255,255,255,.28);
+      outline: none;
+    }
+    .qa-fact {
+      margin: 0 0 10px;
+      font-size: clamp(18px, 4.5vw, 28px);
+      line-height: 1.18;
+      color: var(--text);
+      text-wrap: balance;
+    }
+    .qa-answer {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(14px, 3.2vw, 17px);
+      line-height: 1.62;
+      white-space: pre-wrap;
+    }
+    @media (max-width: 640px) {
+      .scene { animation-duration: 18s; transform-origin: 56% 45%; }
+
+      .opening-token {
+        top: max(10px, calc(env(safe-area-inset-top) + 8px));
+        right: 10px;
+        width: 72px;
+        height: 96px;
+      }
+      .opening-token-core {
+        width: 72px;
+        height: 72px;
+      }
+      .coin-ascii { font-size: 10px; }
+      .opening-token-label {
+        font-size: 8px;
+        padding: 4px 8px;
+      }
+      .tracker-card {
+        min-width: min(64vw, 260px);
+        max-width: min(76vw, 300px);
+        left: 34px;
+        top: -14px;
+        padding: 9px 11px 10px;
+      }
+      .tracker-line { width: 22px; left: 13px; }
+      .popover { width: min(94vw, 720px); padding: 18px 15px 16px; border-radius: 18px; }
+      .hint { font-size: 9px; right: 10px; top: max(10px, calc(env(safe-area-inset-top) + 6px)); }
+    }
+
+
+    /* WA-CHA PROMPTJECT TRACER PATCH v0.2.0 — score-bound prompt corpus tracers */
+    .tracer-token[data-promptject="true"] {
+      border-width: 1.5px !important;
+      box-shadow:
+        0 0 10px currentColor,
+        0 0 calc(16px + (var(--rwalScore, .7) * 26px)) currentColor !important;
+    }
+
+    .tracer-token[data-promptject="true"]::before {
+      opacity: calc(.18 + (var(--rwalScore, .7) * .34));
+    }
+
+    .popover[data-promptject="true"] {
+      border-color: rgba(255,224,108,.34);
+      background:
+        radial-gradient(circle at 8% 0%, rgba(255,215,86,.12), rgba(255,215,86,0) 34%),
+        linear-gradient(180deg, rgba(10,14,28,.34), rgba(7,9,18,.16));
+    }
+
+    .qa-rwal-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: rgba(255,236,168,.92);
+      font-size: 10px;
+      line-height: 1.2;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .qa-rwal-meter::before {
+      content: "";
+      flex: 1 1 auto;
+      height: 4px;
+      border-radius: 999px;
+      background:
+        linear-gradient(90deg,
+          rgba(121,232,255,.92) 0%,
+          rgba(210,132,255,.92) 45%,
+          rgba(255,222,82,.98) 74%,
+          rgba(255,255,255,.98) 100%);
+      box-shadow: 0 0 12px rgba(255,222,82,.22);
+      opacity: .78;
+    }
+
+
+    /* WA-CHA Enterprise candidate: preservation-first spatial shell. */
+    html,body {touch-action: auto;}
+    .scene {animation:none; transform:none; will-change:auto;}
+    #field {touch-action:none;}
+    .enterprise-dock {position:absolute;z-index:8;top:max(12px,calc(env(safe-area-inset-top) + 8px));left:max(12px,calc(env(safe-area-inset-left) + 8px));max-width:calc(100% - 108px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;}
+    .enterprise-brand {font:700 clamp(12px,3vw,17px)/1.2 ui-monospace,monospace;color:#f4f8ff;letter-spacing:.06em;text-shadow:0 2px 14px #000;}
+    .enterprise-actions {display:flex;flex-wrap:wrap;gap:5px;pointer-events:auto;}
+    .enterprise-actions button,.enterprise-actions a {display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 9px;border:1px solid #a4b5d273;border-radius:10px;background:#080c18e8;color:#eef5ff;font:700 11px/1.2 ui-monospace,monospace;text-decoration:none;cursor:pointer;touch-action:manipulation;}
+    .enterprise-status {font:10px/1.3 ui-monospace,monospace;color:#c1d3ed;background:#080c18cb;padding:4px 7px;border-radius:5px;}
+    .wallet-button {min-height:44px;}
+    .wallet-panel {bottom:max(64px,calc(env(safe-area-inset-bottom) + 64px));width:min(calc(100vw - 24px),430px);display:flex;flex-direction:column;max-height:min(65dvh,450px);background:linear-gradient(155deg,#11182bed,#080d1bed);}
+    .wallet-head {flex-wrap:wrap;flex:0 0 auto;}
+    .wallet-actions {flex-wrap:wrap;}
+    .wallet-action,.close-btn {min-height:44px;min-width:44px;touch-action:manipulation;}
+    .wallet-items {min-height:0;max-height:none;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;}
+    .popover {z-index:12;max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto;touch-action:pan-y;overscroll-behavior:contain;background:linear-gradient(155deg,#10182bf2,#080d1bef);}
+    .backdrop {z-index:11;background:#02040b70;}
+    .qa-answer {overflow-wrap:anywhere;}
+    button:focus-visible,a:focus-visible {outline:2px solid #fff !important;outline-offset:3px;}
+    [hidden] {display:none !important;}
+    .scene.field-paused *,.scene.field-paused *::before,.scene.field-paused *::after {animation-play-state:paused !important;}
+    @media(max-width:360px){.enterprise-actions button,.enterprise-actions a{padding:0 6px;font-size:10px}.wallet-head{gap:6px}.wallet-action{padding:0 6px}}
+
+
+/* Spatial synthesis R2 — authored from IMG_3569 / IMG_3568. */
+:root{--sp-ink:#d9f7f6;--sp-line:#6ca8ad;--sp-glass:#08151de8}
+#field{position:absolute;inset:0;}
+.enterprise-dock{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));max-width:calc(100% - 110px);gap:3px;z-index:9}
+.enterprise-brand{font-size:clamp(10px,2.8vw,14px);color:var(--sp-ink);letter-spacing:.10em}
+.enterprise-status{font-size:9px;background:#08141bc9;color:#b0c6cc;padding:3px 5px}
+.wallet-button{top:max(10px,env(safe-area-inset-top));bottom:auto;right:max(12px,env(safe-area-inset-right));height:44px;min-width:76px;border:1px solid #79b5b9;background:#10232be8;color:var(--sp-ink);box-shadow:0 0 14px #3d7f8728;z-index:9;font-size:14px}
+.wallet-glyph{background:none;color:inherit;box-shadow:none;font-size:14px;}
+.wallet-panel{top:max(62px,calc(env(safe-area-inset-top) + 55px));bottom:auto;z-index:15;max-height:calc(100dvh - 78px - env(safe-area-inset-bottom));}
+.spatial-orbit{position:absolute;top:max(63px,calc(env(safe-area-inset-top) + 57px));bottom:max(116px,calc(env(safe-area-inset-bottom) + 108px));left:50%;width:min(calc(100% - 20px),810px);transform:translateX(-50%);pointer-events:none;z-index:6;}
+.spatial-orbit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 0 8px #59c8dc33)}
+.orbit-ring{fill:none;stroke:#7ebdc7;stroke-opacity:.32;stroke-width:.8;stroke-dasharray:2 6;vector-effect:non-scaling-stroke;animation:orbitFlow 32s linear infinite;}
+@keyframes orbitFlow{to{stroke-dashoffset:-80}}
+.orbit-spoke{stroke:#639aa5;stroke-opacity:.24;stroke-dasharray:2 6;vector-effect:non-scaling-stroke;}
+.spatial-node,.spatial-core{position:absolute;left:var(--nx);top:var(--ny);transform:translate(-50%,-50%);pointer-events:auto;min-height:44px;min-width:clamp(54px,16vw,102px);padding:8px;border:1px solid #6ca8ad;border-radius:11px;color:var(--sp-ink);background:var(--sp-glass);box-shadow:0 0 0 1px #6ca8ad33 inset,0 4px 22px #0009;font:700 clamp(13px,3.4vw,20px)/1.15 ui-monospace,monospace;cursor:pointer;touch-action:manipulation;}
+.spatial-node:hover,.spatial-node[aria-expanded=true]{background:#12333c;border-color:#b2f4ef;box-shadow:0 0 20px #6ad9e444;}
+.spatial-core{--nx:50%;--ny:50%;min-width:0;width:clamp(110px,35%,230px);border:0;border-radius:50%;min-height:70px;background:radial-gradient(ellipse,#081924eb 0%,#081924b0 48%,transparent 75%);box-shadow:none;font-size:clamp(17px,5vw,34px);letter-spacing:.035em;text-shadow:0 0 18px #8de8ed66;color:#f1ffff;}
+.spatial-core small{display:block;font-size:.48em;letter-spacing:.25em;color:#b4ebed;margin-top:8px;}
+.spatial-dock{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));width:min(calc(100% - 22px),690px);border:1px solid #567480;background:#0a1320ed;border-radius:15px;text-align:center;padding:7px 6px;pointer-events:auto;}
+.spatial-dock-title{font-size:clamp(10px,2.7vw,14px);color:#d0eef2;letter-spacing:.10em;}
+.spatial-dock-sub{font-size:10px;line-height:1.3;color:#b7c4d1;margin:3px 0;}
+.enterprise-actions{display:flex;justify-content:center;flex-wrap:nowrap;gap:4px;align-items:center;}
+.enterprise-actions button,.enterprise-actions a{min-width:44px;min-height:44px;padding:0 6px;font-size:11px;background:#0a1c25;border-color:#547682;color:#d4eef0;white-space:nowrap;}
+.spatial-dock .opening-token{position:relative;inset:auto;width:44px;height:44px;display:grid;place-items:center;z-index:auto;}
+.spatial-dock .opening-token-core{width:34px;height:34px;}
+.spatial-dock .coin-ascii{font-size:7px;line-height:1;}
+.spatial-dock .opening-token-label{display:none;}
+.tracer-layer{z-index:7}.tracker{z-index:5;}.tracer-token{min-width:44px;min-height:44px;}
+.tracker-card{left:var(--fact-left,38px);top:var(--fact-top,-16px);width:min(56vw,280px);min-width:0;max-width:none;max-height:112px;overflow:hidden;box-sizing:border-box;}
+.tracker-line{left:var(--fact-line-left,13px);top:0;width:25px;}
+.spatial-dialog{width:min(calc(100% - 24px),650px);max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border:1px solid #6ca8ad;border-radius:18px;background:linear-gradient(150deg,#10232cf7,#080e17fa);color:#e2f5f6;overflow:auto;padding:15px;box-shadow:0 18px 70px #000a;font:14px/1.55 ui-monospace,monospace;overscroll-behavior:contain;touch-action:pan-y;}
+.spatial-dialog::backdrop{background:#01070b8a;}
+.spatial-dialog header{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.spatial-dialog h2{font-size:clamp(17px,5vw,24px);margin:0;line-height:1.2;}
+.spatial-dialog button,.spatial-dialog a{color:#dcfafa;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid #567e86;border-radius:8px;background:#10242d;font:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
+.spatial-dialog p,.spatial-dialog li{overflow-wrap:anywhere;}.spatial-dialog .status{font-size:11px;color:#b7c9d4;}
+.film-screen{min-height:140px;border:1px solid #4b8793;border-radius:12px;padding:18px;display:grid;align-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at center,#153f4b,#050b12 70%);}
+.film-screen .film-glyph{font-size:26px;color:#99eeee;animation:filmPulse 4s ease-in-out infinite;}
+@keyframes filmPulse{50%{transform:scale(1.2);opacity:.65}}
+.film-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;}.film-controls output{font-size:12px;}
+.film-screen h3{font-size:18px;margin:6px 0;}.film-screen p{margin:0;}
+.spatial-diagram{width:100%;height:auto;display:block;}
+@media(max-height:420px){.spatial-orbit{top:48px;bottom:67px;width:min(calc(100% - 20px),660px)}.spatial-dock{padding:3px 6px}.spatial-dock-title,.spatial-dock-sub{display:none}.spatial-node{min-width:54px;font-size:13px}.spatial-core{min-height:44px;font-size:19px}.enterprise-status{display:none}}
+@media(max-width:360px){.enterprise-actions button,.enterprise-actions a{padding:0 4px;font-size:10px}.spatial-dock-sub{font-size:9px}.spatial-node{min-width:53px;}}
+
+@media(max-width:370px){.enterprise-actions{flex-wrap:wrap}.spatial-orbit{bottom:max(155px,calc(env(safe-area-inset-bottom) + 147px));}}
+@media(max-height:420px) and (max-width:370px){.spatial-orbit{bottom:105px}}
+
+  </style>
+</head>
+<body>
+  <div class="scene">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="ui">
+      <header class="enterprise-dock" aria-label="Field identity"><div class="enterprise-brand">W. / INTENT → ACTION</div><div class="enterprise-status">CANDIDATE · LOCAL QOIN</div></header>
+      <div id="tracerLayer" class="tracer-layer" aria-label="Wa-cha tracer field"></div>
+
+      <button id="walletButton" class="wallet-button" type="button" aria-controls="walletPanel" aria-expanded="false" aria-label="Open collected tracer wallet">
+        <span class="wallet-glyph" aria-hidden="true">Q</span>
+        <span id="walletCount" class="wallet-count">0</span>
+      </button>
+
+      <section id="walletPanel" class="wallet-panel" aria-label="Collected tracer wallet" hidden>
+        <div class="wallet-head">
+          <span>
+            <span class="wallet-title">Tracer Qoin Wallet</span>
+            <span id="walletSelectedCount" class="wallet-subtitle">local square qoin-bits only</span>
+          </span>
+          <span class="wallet-actions">
+            <button id="walletCombine" class="wallet-action wallet-combine" type="button" aria-label="Combine selected Qoins" disabled>combine</button>
+            <button id="walletCopy" class="wallet-action" type="button" aria-label="Copy wallet contents">copy</button>
+            <button id="walletClear" class="wallet-action" type="button" aria-label="Clear wallet">clear</button>
+            <button id="walletClose" class="wallet-action" type="button" aria-label="Close wallet">×</button>
+          </span>
+        </div>
+        <div id="walletItems" class="wallet-items"></div>
+      </section>
+
+      <button id="factTracker" class="tracker marketing-pulse" type="button" aria-haspopup="dialog" aria-controls="qaPopover">
+        <span class="tracker-box"></span>
+        <span class="tracker-dot"></span>
+        <span class="tracker-line"></span>
+        <span class="tracker-card">
+          <span class="tracker-kicker">Wa-cha fact</span>
+          <span id="trackerText" class="tracker-text"></span>
+        </span>
+      </button>
+
+<nav class="spatial-orbit" aria-label="WA-CHA symbolic navigation"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><ellipse class="orbit-ring" cx="50" cy="50" rx="12" ry="8.879999999999999"/><ellipse class="orbit-ring" cx="50" cy="50" rx="22" ry="16.28"/><ellipse class="orbit-ring" cx="50" cy="50" rx="32" ry="23.68"/><ellipse class="orbit-ring" cx="50" cy="50" rx="40" ry="29.6"/><path class="orbit-spoke" d="M50 50 L50 10"/><path class="orbit-spoke" d="M50 50 L78.3 21.7"/><path class="orbit-spoke" d="M50 50 L90 50"/><path class="orbit-spoke" d="M50 50 L78.3 78.3"/><path class="orbit-spoke" d="M50 50 L50 90"/><path class="orbit-spoke" d="M50 50 L21.7 78.3"/><path class="orbit-spoke" d="M50 50 L10 50"/><path class="orbit-spoke" d="M50 50 L21.7 21.7"/></svg><button type="button" class="spatial-node" data-node="q" aria-label="STOQIT and Qoin" aria-haspopup="dialog" aria-expanded="false" style="--nx:50%;--ny:10%">[Q]</button><button type="button" class="spatial-node" data-node="procedure" aria-label="The Procedure That Perfects Itself" aria-haspopup="dialog" aria-expanded="false" style="--nx:78.3%;--ny:21.7%">!^*+</button><button type="button" class="spatial-node" data-node="tracer" aria-label="ASCII-Tracers and field controls" aria-haspopup="dialog" aria-expanded="false" style="--nx:90%;--ny:50%">&lt;!&gt;</button><button type="button" class="spatial-node" data-node="kinetic" aria-label="Kinetic ASCII cinema" aria-haspopup="dialog" aria-expanded="false" style="--nx:78.3%;--ny:78.3%">[!]</button><button type="button" class="spatial-node" data-node="question" aria-label="The Unasked Question" aria-haspopup="dialog" aria-expanded="false" style="--nx:50%;--ny:90%">*s</button><button type="button" class="spatial-node" data-node="thread" aria-label="The Thread of Intention" aria-haspopup="dialog" aria-expanded="false" style="--nx:21.7%;--ny:78.3%">-!!</button><button type="button" class="spatial-node" data-node="orchestra" aria-label="The Orchestra of Intelligence" aria-haspopup="dialog" aria-expanded="false" style="--nx:10%;--ny:50%">€</button><button type="button" class="spatial-node" data-node="harvest" aria-label="Harvest Loop" aria-haspopup="dialog" aria-expanded="false" style="--nx:21.7%;--ny:21.7%">[H]</button><button type="button" class="spatial-core" id="spatialCore" aria-label="WA-CHA dedication">WA-CHA!<small>^*+</small></button></nav><footer class="spatial-dock"><div class="spatial-dock-title">DISCOVER · COMPOSE · EXECUTE</div><div class="spatial-dock-sub">Context-sensitive intelligence surface</div><nav class="enterprise-actions" aria-label="Field actions"><button id="fieldMotion" type="button" aria-pressed="false" aria-label="Pause galaxy animation">Ⅱ</button><button id="fieldReform" type="button" aria-label="Generate a new galaxy formation">↻</button><button id="fieldFact" type="button" aria-label="Open current WA-CHA fact">&lt;!&gt;</button><button id="fieldCinema" type="button" aria-label="Open ASCII cinema">…,,—-*</button><button id="fieldDepth" type="button" aria-label="View depth architecture">Z</button>      <button id="openingToken" class="opening-token" type="button" aria-haspopup="dialog" aria-controls="qaPopover" aria-label="Open dedication">
+        <span class="opening-token-core" aria-hidden="true">
+          <span class="coin-face coin-front">
+            <span class="coin-ascii">. * .<br>* @ *<br>. * .</span>
+          </span>
+          <span class="coin-face coin-back">
+            <span class="coin-ascii">^ + ^<br>+ 0 +<br>^ + ^</span>
+          </span>
+        </span>
+        <span class="opening-token-label">opening</span>
+      </button>
+
+<a href="https://www.wa-cha.com/" target="_blank" rel="noopener noreferrer" aria-label="Open production website">Live ↗</a></nav></footer>
+      <div id="backdrop" class="backdrop" hidden></div>
+      <section id="qaPopover" class="popover" role="dialog" aria-modal="false" aria-labelledby="qaFact" aria-describedby="qaAnswer" hidden>
+        <div class="popover-head">
+          <div class="popover-kicker">Wa-cha.com</div>
+          <button id="closePopover" class="close-btn" type="button" aria-label="Close fact popover">×</button>
+        </div>
+        <h2 id="qaFact" class="qa-fact"></h2>
+        <p id="qaAnswer" class="qa-answer"></p>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="spatialDialog" class="spatial-dialog" aria-labelledby="spatialTitle"><header><h2 id="spatialTitle"></h2><button id="spatialClose" type="button" aria-label="Close navigation panel">×</button></header><div id="spatialContent"></div></dialog>
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("field");
+      const ctx = canvas.getContext("2d", { alpha: true });
+      const factTracker = document.getElementById("factTracker");
+      const trackerText = document.getElementById("trackerText");
+      const qaPopover = document.getElementById("qaPopover");
+      const qaFact = document.getElementById("qaFact");
+      const qaAnswer = document.getElementById("qaAnswer");
+      const closePopover = document.getElementById("closePopover");
+      const backdrop = document.getElementById("backdrop");
+      const tracerLayer = document.getElementById("tracerLayer");
+      const walletButton = document.getElementById("walletButton");
+      const walletCount = document.getElementById("walletCount");
+      const walletPanel = document.getElementById("walletPanel");
+      const walletItems = document.getElementById("walletItems");
+      const walletClose = document.getElementById("walletClose");
+      const walletClear = document.getElementById("walletClear");
+      const walletCopy = document.getElementById("walletCopy");
+      const walletCombine = document.getElementById("walletCombine");
+      const walletSelectedCount = document.getElementById("walletSelectedCount");
+
+      const openingToken = document.getElementById("openingToken");
+
+      const openingMessage = {
+        fact: "In loving, everlasting, and evolving dedication.",
+        answer:
+          "In loving, everlasting, and evolving dedication to my amazing grandmothers: it is my greatest intent and hope that Wa-cha.com will help give rise to a more informed, understanding, and peaceful world, as you all have taught me to honor and love all of life’s creation and to never quit until these proofs of life are fully manifested.\n\nLove you here to the moon and beyond the greatest known reaches of space and time. Forever & ever & ever ...Etc.\n\nxoxoxo\n\n- Douglas - The Wandering & Wondering Traveller and the creator of Wa! and Wa-cha!^*+\n\nTap field = new nebula • swipe = new galaxy • tap tracker = fact"
+      };
+
+      const facts = [
+        {
+          fact: "Wa-cha was built from an iPhone 13 with limited service.",
+          answer: "Wa-cha!^*+ : [{( in a clever and intuitive marketing-genius methodic application: built, in good part, from free ChatGPT as the foundational core, Claude as the irreplaceable brainstorm partner, and Grok for optimizations and minute-perfect polish — all from AI accounts, all from an iPhone 13 with no service most of the time. )}]!^*+"
+        },
+        {
+          fact: "Wa-cha turns rough intent into clearer direction.",
+          answer: "Wa-cha focuses on converting raw or messy prompts into more useful, structured, and actionable outputs without losing the original intent."
+        },
+        {
+          fact: "Wa-cha favors bounded expansion over uncontrolled drift.",
+          answer: "A core Wa-cha idea is that not every open-ended phrase should expand forever. Good output extends only as far as the task requires, then stops."
+        },
+        {
+          fact: "Wa-cha helps reduce rework before execution begins.",
+          answer: "Instead of waiting until a project becomes confusing, Wa-cha helps front-load clarity so the prompt, workflow, or spec starts in a more usable state."
+        },
+        {
+          fact: "Wa-cha tries to preserve meaning while improving form.",
+          answer: "The goal is not decorative rewriting. The goal is to keep the source meaning intact while making the result stronger, clearer, and easier to act on."
+        },
+        {
+          fact: "Wa-cha fits prompts, specs, workflows, and audits.",
+          answer: "It is useful anywhere an idea needs to move from vague expression toward an operational artifact, including prompt design, documentation, procedures, and review systems."
+        },
+        {
+          fact: "Wa-cha treats clarity as an operational advantage.",
+          answer: "Clearer prompts and better structured requests reduce wasted cycles, lower ambiguity, and improve the chances of getting a strong first-pass result."
+        },
+        {
+          fact: "Wa-cha values structure that can be reused.",
+          answer: "A strong Wa-cha output is not just clearer once; it is easier to reuse, adapt, and evolve across future tasks and workflows."
+        },
+        {
+          fact: "Wa-cha aims for utility, not just novelty.",
+          answer: "Novel form only matters when it makes the work more useful. Wa-cha leans toward transformations that add precision, clarity, boundedness, and practical value."
+        }
+      ];
+
+
+      const tracerGlyphs = {
+        white: ["*", "+", ".", "?"],
+        gold: ["Wa", "AIA", "RWAL", "!"],
+        purple: ["13", "AI", "^*+", "Na"],
+        black: [".", "•", "0", "∴"]
+      };
+
+      const tracerPayloads = {
+        white: [
+          {
+            title: "Fun fact: Wa-cha keeps the source alive.",
+            body: "White tracers are lightweight facts: small useful flashes that keep the interface playful without stealing the field."
+          },
+          {
+            title: "Fun fact: every tap changes the field.",
+            body: "A tap cycles the nebula palette. A swipe reshapes the galaxy. A tracer opens a bounded thought-chunk."
+          },
+          {
+            title: "Fun fact: bounded expansion beats drift.",
+            body: "The system expands an idea only as far as the task requires, then stops before the output wanders into noise."
+          },
+          {
+            title: "Fun fact: ASCII can behave like a star map.",
+            body: "The canvas treats punctuation and symbols as particles: each mark becomes part of a moving star-field grammar."
+          }
+        ],
+        gold: [
+          {
+            title: "Prompt chunk: raw intent to artifact.",
+            body: "Wa-cha pattern from this chat: raw user intent → bounded interpretation → surgical patch → deployable artifact. The value is conversion: messy signal becomes usable structure."
+          },
+          {
+            title: "Prompt insight: protect the original voice.",
+            body: "Repeated instruction from this build: improve form without erasing source identity. Fix what is broken; preserve what is alive."
+          },
+          {
+            title: "RWAL chunk: real-world actual literal.",
+            body: "RWAL checks whether the output works outside the chat: deploys, renders, moves, survives mobile, and preserves the stated intent."
+          },
+          {
+            title: "AIA chunk: action → intent → aim.",
+            body: "Action says what to do. Intent says why it matters. Aim says what the artifact must accomplish when touched by the real world."
+          },
+          {
+            title: "Prompt chunk: legally careful force.",
+            body: "From the MTS letter prompt: keep the indictment sharp, but frame observed patterns as observed patterns and demand data where proof belongs to the institution."
+          }
+        ],
+        purple: [
+          {
+            title: "Build lore: iPhone 13 constraint.",
+            body: "Wa-cha origin note: built in good part through free AI accounts, from an iPhone 13, often with limited or no service. Constraint becomes proof-of-work."
+          },
+          {
+            title: "Build lore: ChatGPT / Claude / Grok stack.",
+            body: "Foundational core, brainstorm engine, optimization pass: the artifact records a multi-model workflow without pretending the device was ideal."
+          },
+          {
+            title: "Build lore: tracer-marker language.",
+            body: "The gold coin, pulse tracker, and tracer tokens convert metadata into navigable interface objects instead of leaving it as hidden notes."
+          }
+        ],
+        black: [
+          {
+            title: "Elusive black tracer.",
+            body: "A black tracer appears briefly, bordered by a .15px electric line. It is meant to be noticed late, tapped fast, or missed entirely."
+          },
+          {
+            title: "Hidden edge marker.",
+            body: "Black tracers mark the edge of the system: the almost-invisible boundary between signal, silence, and sudden discovery."
+          },
+          {
+            title: "Micro-window event.",
+            body: "This tracer only lives for one to three seconds. The interface rewards attention without stopping the galaxy."
+          }
+        ]
+      };
+
+
+
+      /* WA-CHA PROMPTJECT TRACER PATCH v0.2.0
+         Deterministic RWAL-scored tracer integration.
+         Boundary: attached PromptJects artifact was a SHA-256 checksum text file, not the ZIP body.
+      */
+      const promptjectZipBoundary = {"attached_checksum": "9baa06f225fcbb9301be983ff649747555caf3f78ec33a032ad9c02cf0a58c20  Wa-cha-PromptJects_public_repo_ready_v0_1_0.zip", "zip_present": false};
+      const promptjectRecords = [
+        {
+                "id": "PJ-036",
+                "source": "recovered-console-export-snippet",
+                "title": "AI portability as enterprise painkiller",
+                "prompt": "wa-cha : a prompt to : research and build AI portability as an enterprise painkiller inside Wa-cha.com.",
+                "answer": "Develop enterprise-grade portability systems reducing dependence on single AI vendors through universal workflow export, multi-provider compatibility, local-model support, and standardized orchestration formats.",
+                "tags": [
+                        "portability",
+                        "enterprise",
+                        "workflow-export",
+                        "multi-provider"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-037",
+                "source": "recovered-console-export-snippet",
+                "title": "Offline capability as privacy differentiator",
+                "prompt": "wa-cha : a prompt to : research and build Offline capability as a security and privacy differentiator for Wa-cha.com.",
+                "answer": "Build partially offline and local-first operational modes allowing sensitive workflows, prompts, evaluations, and orchestration systems to operate without cloud dependency while preserving portability and usability.",
+                "tags": [
+                        "offline",
+                        "privacy",
+                        "local-first",
+                        "security"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-039",
+                "source": "recovered-console-export-snippet",
+                "title": "Highest probability revenue engines",
+                "prompt": "wa-cha : a prompt to : research and build the Highest Probability Revenue Engines for Wa-cha.com.",
+                "answer": "Analyze and prioritize revenue engines based on enterprise demand, SMB adoption, creator usage frequency, retention probability, operational necessity, pricing tolerance, and long-term defensibility.",
+                "tags": [
+                        "revenue",
+                        "prioritization",
+                        "enterprise",
+                        "matrix"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-043",
+                "source": "recovered-console-export-snippet",
+                "title": "Prompt Enhancement SaaS revenue engine",
+                "prompt": "wa-cha : a prompt to : research and build Prompt Enhancement SaaS as revenue engine 1 for Wa-cha.com.",
+                "answer": "Build a SaaS platform allowing users to improve prompts, workflows, SOPs, and orchestration chains through measurable optimization systems, governance-aware rewriting, and reusable enhancement templates.",
+                "tags": [
+                        "saas",
+                        "prompt-enhancement",
+                        "governance",
+                        "templates"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-045",
+                "source": "recovered-console-export-snippet",
+                "title": "Paste-prompt-to-improve workflow",
+                "prompt": "wa-cha : a prompt to : build the paste-prompt-to-improve workflow for Wa-cha.com.",
+                "answer": "Create an ultra-low-friction workflow where users paste prompts and immediately receive optimized, benchmarked, portable, governance-aware, and reusable improved outputs with side-by-side comparisons.",
+                "tags": [
+                        "onboarding",
+                        "prompt-improvement",
+                        "side-by-side",
+                        "benchmarks"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-091",
+                "source": "recovered-pdf-snippet",
+                "title": "Frictionless free prompt-enhancement tool",
+                "prompt": "Create a frictionless free prompt-enhancement tool for Wa-cha.com.",
+                "answer": "Accept raw prompts, generate optimized prompts, preserve intent and constraints, reduce ambiguity, show before/after improvements, display metric feedback, and allow copy, save, export, and workflow reuse.",
+                "tags": [
+                        "free-tool",
+                        "prompt-enhancement",
+                        "metrics",
+                        "reuse"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-092",
+                "source": "recovered-pdf-snippet",
+                "title": "Synchronized comparison interfaces",
+                "prompt": "Implement comparison interfaces displaying raw prompts, optimized prompts, compressed forms, rehydrated outputs, benchmark metrics, and workflow improvements in synchronized visual layouts.",
+                "answer": "Build synchronized multi-panel layouts for raw prompt, optimized prompt, compressed form, rehydrated output, benchmark metrics, and workflow improvement panels with correlated highlights and copy/save/export controls.",
+                "tags": [
+                        "comparison-ui",
+                        "benchmark",
+                        "rehydration",
+                        "workflow"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-038",
+                "source": "recovered-console-export-snippet",
+                "title": "Strategic divider component system",
+                "prompt": "wa-cha : a prompt to : build this line divider into a major Wa-cha.com strategy-section boundary.",
+                "answer": "Design reusable strategic divider components separating commercial positioning, product layers, revenue engines, onboarding flows, and benchmark sections using minimal cinematic motion and high accessibility.",
+                "tags": [
+                        "ui",
+                        "divider",
+                        "accessibility",
+                        "strategy"
+                ],
+                "proof_level": "snippet-recovered"
+        },
+        {
+                "id": "PJ-093",
+                "source": "current-spa-tracer-seed",
+                "title": "Source-preserving tracer-marker language",
+                "prompt": "Convert metadata into navigable interface objects instead of leaving it as hidden notes.",
+                "answer": "Use gold coins, pulse trackers, tracer tokens, and popup cards as navigable source-bound chunks that can be collected into a local prompt wallet.",
+                "tags": [
+                        "tracers",
+                        "wallet",
+                        "source-preservation",
+                        "interface"
+                ],
+                "proof_level": "in-current-html"
+        },
+        {
+                "id": "PJ-094",
+                "source": "checksum-only-stub",
+                "title": "PromptJects ZIP checksum attached; ZIP missing",
+                "prompt": "Validate the requested Wa-cha-PromptJects_public_repo_ready_v0_1_0.zip against its SHA-256 checksum and load its records as tracers.",
+                "answer": "The mounted attachment contains only the checksum text for the ZIP. Runtime support is prepared; place the real ZIP extraction as promptjects/promptjects.json to load the complete corpus.",
+                "tags": [
+                        "checksum",
+                        "missing-zip",
+                        "loader-ready",
+                        "boundary"
+                ],
+                "proof_level": "attached-sha256-only"
+        }
+];
+
+      function clamp01(value) { return Math.max(0, Math.min(1, Number(value) || 0)); }
+
+      function scorePromptJect(record) {
+        const text = `${record.prompt || ""} ${record.answer || ""} ${(record.tags || []).join(" ")}`.toLowerCase();
+        const checks = {
+          real: /wa-cha|prompt|workflow|tool|interface|system|platform|zip|checksum|tracer|export|offline|saas|governance|portability/.test(text) ? .88 : .54,
+          world_bound: /build|implement|create|develop|design|load|export|copy|save|interface|json|local|offline|workflow|component|loader/.test(text) ? .86 : .58,
+          actual: record.proof_level === "attached-sha256-only" ? .42 : (record.proof_level === "in-current-html" ? .90 : .76),
+          literal: /build|implement|create|develop|design|validate|load|accept|display|show|export|copy|save|replace/.test(text) ? .88 : .62
+        };
+        const composite = (checks.real + checks.world_bound + checks.actual + checks.literal) / 4;
+        return {
+          real: checks.real,
+          world_bound: checks.world_bound,
+          actual: checks.actual,
+          literal: checks.literal,
+          composite: clamp01(composite),
+          binary: composite >= .72 ? 1 : 0,
+          verdict: composite >= .86 ? "PASS" : (composite >= .72 ? "PASS_WITH_LIMITS" : (composite >= .55 ? "PARTIAL" : "BOUNDARY"))
+        };
+      }
+
+      function promptjectTypeFromScore(score) {
+        if (score >= .86) return "gold";
+        if (score >= .72) return "purple";
+        if (score >= .55) return "white";
+        return "black";
+      }
+
+      function promptjectGlyphFromRecord(record, score) {
+        if (record.proof_level === "attached-sha256-only") return "?";
+        if (score >= .86) return "RW";
+        if (score >= .72) return "AI";
+        return "PJ";
+      }
+
+      function formatPct(value) { return `${Math.round(clamp01(value) * 100)}%`; }
+
+      function makePromptJectPayload(record) {
+        const rwal = scorePromptJect(record);
+        const type = promptjectTypeFromScore(rwal.composite);
+        const action = record.prompt || "Load PromptJect record as tracer.";
+        const intent = "Make the PromptJect discoverable as a score-bound field tracer without requiring AI.";
+        const aim = "Turn prompt corpus entries into popup-ready, wallet-collectable Wa-cha source chunks.";
+        return {
+          title: `PromptJect ${record.id} · ${record.title}`,
+          body: [
+            `RWAL SCORE: ${formatPct(rwal.composite)} · ${rwal.verdict} · BINARY=${rwal.binary}`,
+            `R=${formatPct(rwal.real)} W=${formatPct(rwal.world_bound)} A=${formatPct(rwal.actual)} L=${formatPct(rwal.literal)}`,
+            "",
+            "AIA MAP",
+            `Action: ${action}`,
+            `Intent: ${intent}`,
+            `Aim: ${aim}`,
+            "",
+            "PROMPT",
+            record.prompt || "",
+            "",
+            "ANSWER / BUILD-SEED",
+            record.answer || "",
+            "",
+            "TAGS",
+            Array.isArray(record.tags) ? record.tags.join(", ") : "",
+            "",
+            "SOURCE BOUNDARY",
+            record.proof_level === "attached-sha256-only"
+              ? `Only checksum was attached: ${promptjectZipBoundary.attached_checksum || "missing checksum text"}. Full ZIP extraction not available in this build.`
+              : `Source level: ${record.proof_level || "local-fallback"}.`
+          ].join("\n"),
+          promptject: true,
+          promptject_id: record.id,
+          rwal_score: rwal.composite,
+          rwal_verdict: rwal.verdict,
+          rwal_binary: rwal.binary,
+          promptject_source: record.source,
+          glyph: promptjectGlyphFromRecord(record, rwal.composite),
+          tracer_type: type
+        };
+      }
+
+      function installPromptJectTracers() {
+        const installed = { gold: 0, purple: 0, white: 0, black: 0 };
+        promptjectRecords.forEach((record) => {
+          const payload = makePromptJectPayload(record);
+          const type = payload.tracer_type || promptjectTypeFromScore(payload.rwal_score || 0);
+          if (!tracerPayloads[type]) tracerPayloads[type] = [];
+          tracerPayloads[type].unshift(payload);
+          installed[type] += 1;
+        });
+        window.WA_CHA_PROMPTJECT_TRACERS = {
+          version: "0.2.0",
+          mode: "deterministic-rwal-scored-fallback-corpus",
+          checksum_boundary: promptjectZipBoundary,
+          installed,
+          records: promptjectRecords.map((record) => {
+            const rwal = scorePromptJect(record);
+            return { id: record.id, title: record.title, rwal_score: rwal.composite, verdict: rwal.verdict, type: promptjectTypeFromScore(rwal.composite) };
+          })
+        };
+      }
+
+      installPromptJectTracers();
+
+      const ascii = [".", ".", ".", ":", ":", "*", "+", "+", "@", "#", "0", "1", "%", "^", "/", "\\", "|"];
+      const anchorGlyphs = ["@", "#", "1", "0", "*", "+", "%", "^"];
+
+      const themes = [
+        {
+          bg: "#02030a",
+          accent: "rgba(172,208,255,.92)",
+          trackerStroke: "rgba(214,233,255,.92)",
+          trackerGlow: "rgba(135,190,255,.38)",
+          fog: [
+            { x: 0.54, y: 0.48, r: 0.18, color: "rgba(255,136,31,.10)" },
+            { x: 0.50, y: 0.50, r: 0.34, color: "rgba(196,92,255,.09)" },
+            { x: 0.80, y: 0.22, r: 0.26, color: "rgba(127,177,255,.08)" }
+          ],
+          core: ["rgba(255,255,255,.92)", "rgba(255,197,120,.72)", "rgba(255,139,31,.28)", "rgba(196,92,255,.16)"],
+          halo: [
+            { stop: 0.00, color: "rgba(255,255,255,.24)" },
+            { stop: 0.06, color: "rgba(255,165,72,.22)" },
+            { stop: 0.20, color: "rgba(196,92,255,.12)" },
+            { stop: 0.42, color: "rgba(127,177,255,.04)" },
+            { stop: 1.00, color: "rgba(0,0,0,0)" }
+          ],
+          palette: [
+            { fill: "#ffffff", glow: "rgba(255,255,255,.92)" },
+            { fill: "#ffd5a6", glow: "rgba(255,158,72,.98)" },
+            { fill: "#ff8b1f", glow: "rgba(255,139,31,.98)" },
+            { fill: "#ff4938", glow: "rgba(255,73,56,.96)" },
+            { fill: "#d66aff", glow: "rgba(214,106,255,.98)" },
+            { fill: "#974fff", glow: "rgba(151,79,255,.98)" },
+            { fill: "#7fb1ff", glow: "rgba(127,177,255,.94)" }
+          ]
+        },
+        {
+          bg: "#020611",
+          accent: "rgba(169,243,255,.95)",
+          trackerStroke: "rgba(191,247,255,.94)",
+          trackerGlow: "rgba(116,244,255,.36)",
+          fog: [
+            { x: 0.58, y: 0.44, r: 0.20, color: "rgba(92,239,255,.10)" },
+            { x: 0.48, y: 0.58, r: 0.32, color: "rgba(96,146,255,.08)" },
+            { x: 0.84, y: 0.26, r: 0.24, color: "rgba(178,112,255,.08)" }
+          ],
+          core: ["rgba(248,253,255,.92)", "rgba(191,247,255,.75)", "rgba(125,241,255,.32)", "rgba(140,135,255,.18)"],
+          halo: [
+            { stop: 0.00, color: "rgba(241,248,255,.24)" },
+            { stop: 0.08, color: "rgba(116,244,255,.22)" },
+            { stop: 0.22, color: "rgba(126,164,255,.12)" },
+            { stop: 0.44, color: "rgba(182,123,255,.05)" },
+            { stop: 1.00, color: "rgba(0,0,0,0)" }
+          ],
+          palette: [
+            { fill: "#f8fdff", glow: "rgba(248,253,255,.95)" },
+            { fill: "#bff7ff", glow: "rgba(126,244,255,.96)" },
+            { fill: "#7df1ff", glow: "rgba(125,241,255,.98)" },
+            { fill: "#8ec0ff", glow: "rgba(142,192,255,.96)" },
+            { fill: "#8c87ff", glow: "rgba(140,135,255,.92)" },
+            { fill: "#c48dff", glow: "rgba(196,141,255,.96)" }
+          ]
+        },
+        {
+          bg: "#080206",
+          accent: "rgba(255,189,143,.96)",
+          trackerStroke: "rgba(255,218,180,.92)",
+          trackerGlow: "rgba(255,149,93,.35)",
+          fog: [
+            { x: 0.54, y: 0.48, r: 0.18, color: "rgba(255,78,58,.12)" },
+            { x: 0.63, y: 0.53, r: 0.24, color: "rgba(255,171,82,.09)" },
+            { x: 0.40, y: 0.62, r: 0.28, color: "rgba(255,89,134,.07)" }
+          ],
+          core: ["rgba(255,248,244,.92)", "rgba(255,179,120,.76)", "rgba(255,111,71,.34)", "rgba(255,56,103,.18)"],
+          halo: [
+            { stop: 0.00, color: "rgba(255,248,241,.24)" },
+            { stop: 0.07, color: "rgba(255,116,71,.26)" },
+            { stop: 0.18, color: "rgba(255,62,109,.16)" },
+            { stop: 0.36, color: "rgba(255,174,80,.08)" },
+            { stop: 1.00, color: "rgba(0,0,0,0)" }
+          ],
+          palette: [
+            { fill: "#fff8f4", glow: "rgba(255,248,244,.95)" },
+            { fill: "#ffd39f", glow: "rgba(255,211,159,.96)" },
+            { fill: "#ffaf42", glow: "rgba(255,175,66,.98)" },
+            { fill: "#ff6f47", glow: "rgba(255,111,71,.98)" },
+            { fill: "#ff3867", glow: "rgba(255,56,103,.96)" },
+            { fill: "#ff667f", glow: "rgba(255,102,127,.92)" }
+          ]
+        },
+        {
+          bg: "#01070a",
+          accent: "rgba(177,255,220,.95)",
+          trackerStroke: "rgba(205,255,232,.94)",
+          trackerGlow: "rgba(99,255,183,.34)",
+          fog: [
+            { x: 0.56, y: 0.46, r: 0.18, color: "rgba(67,255,180,.11)" },
+            { x: 0.48, y: 0.58, r: 0.30, color: "rgba(43,228,255,.08)" },
+            { x: 0.78, y: 0.20, r: 0.24, color: "rgba(166,113,255,.08)" }
+          ],
+          core: ["rgba(247,255,249,.92)", "rgba(184,255,223,.76)", "rgba(99,255,183,.34)", "rgba(77,233,255,.18)"],
+          halo: [
+            { stop: 0.00, color: "rgba(245,255,250,.22)" },
+            { stop: 0.07, color: "rgba(67,255,180,.20)" },
+            { stop: 0.18, color: "rgba(43,228,255,.14)" },
+            { stop: 0.34, color: "rgba(166,113,255,.08)" },
+            { stop: 1.00, color: "rgba(0,0,0,0)" }
+          ],
+          palette: [
+            { fill: "#f7fff9", glow: "rgba(247,255,249,.94)" },
+            { fill: "#b8ffdf", glow: "rgba(184,255,223,.96)" },
+            { fill: "#63ffb7", glow: "rgba(99,255,183,.98)" },
+            { fill: "#4de9ff", glow: "rgba(77,233,255,.98)" },
+            { fill: "#6bb0ff", glow: "rgba(107,176,255,.95)" },
+            { fill: "#b67cff", glow: "rgba(182,124,255,.96)" }
+          ]
+        },
+        {
+          bg: "#07020b",
+          accent: "rgba(255,175,229,.96)",
+          trackerStroke: "rgba(255,214,241,.92)",
+          trackerGlow: "rgba(207,104,255,.34)",
+          fog: [
+            { x: 0.55, y: 0.45, r: 0.18, color: "rgba(255,65,172,.11)" },
+            { x: 0.46, y: 0.59, r: 0.31, color: "rgba(179,90,255,.09)" },
+            { x: 0.80, y: 0.24, r: 0.25, color: "rgba(255,125,69,.08)" }
+          ],
+          core: ["rgba(255,247,252,.92)", "rgba(255,160,213,.74)", "rgba(209,104,255,.32)", "rgba(255,125,69,.18)"],
+          halo: [
+            { stop: 0.00, color: "rgba(255,247,252,.24)" },
+            { stop: 0.07, color: "rgba(255,65,172,.20)" },
+            { stop: 0.18, color: "rgba(209,104,255,.14)" },
+            { stop: 0.36, color: "rgba(255,125,69,.08)" },
+            { stop: 1.00, color: "rgba(0,0,0,0)" }
+          ],
+          palette: [
+            { fill: "#fff7fc", glow: "rgba(255,247,252,.95)" },
+            { fill: "#ffb3de", glow: "rgba(255,179,222,.95)" },
+            { fill: "#ff62be", glow: "rgba(255,98,190,.97)" },
+            { fill: "#cf68ff", glow: "rgba(207,104,255,.96)" },
+            { fill: "#9459ff", glow: "rgba(148,89,255,.94)" },
+            { fill: "#ff9050", glow: "rgba(255,144,80,.95)" }
+          ]
+        }
+      ];
+
+      let w = 0, h = 0, dpr = 1;
+      let centerX = 0, centerY = 0, maxR = 0;
+      let seed = Math.random() * 100000;
+      let themeIndex = 1;
+      let currentTheme = themes[themeIndex];
+      let formation = null;
+      let particles = [];
+      let anchors = [];
+      let pointerStart = null;
+      let firstBind = true;
+      let lastFactIndex = -1;
+      let tracked = { kind: "anchor", index: 0, factIndex: 0, nextSwitchAt: 0, missingFrames: 0 };
+
+      function rand() {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      }
+
+      function pick(arr) { return arr[Math.floor(rand() * arr.length)]; }
+
+      function setThemeTokens() {
+        document.documentElement.style.setProperty("--bg", currentTheme.bg);
+        document.documentElement.style.setProperty("--accent", currentTheme.accent);
+        document.documentElement.style.setProperty("--tracker-stroke", currentTheme.trackerStroke);
+        document.documentElement.style.setProperty("--tracker-glow", currentTheme.trackerGlow);
+      }
+
+      function makeFormation() {
+        const mobile = w < 700;
+        return {
+          arms: 3 + Math.floor(rand() * 6),
+          turns: 3.0 + rand() * 4.2,
+          armTightness: 0.02 + rand() * 0.07,
+          radialCurve: 0.64 + rand() * 0.56,
+          stretchX: 1.18 + rand() * 0.76,
+          stretchY: 0.62 + rand() * 0.62,
+          jitterAngle: 0.05 + rand() * 0.34,
+          jitterRadius: 2 + rand() * 18,
+          wobbleBase: 2 + rand() * 14,
+          glowBias: 0.8 + rand() * 1.2,
+          count: mobile ? 1200 + Math.floor(rand() * 300) : 1800 + Math.floor(rand() * 1300),
+          anchorCount: mobile ? 18 + Math.floor(rand() * 12) : 28 + Math.floor(rand() * 20),
+          coreOffsetX: (rand() - 0.5) * w * 0.08,
+          coreOffsetY: (rand() - 0.5) * h * 0.08
+        };
+      }
+
+      function resize() {
+        w = window.innerWidth;
+        h = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2200000 / Math.max(1,w*h)));
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        centerX = w * .5;
+        centerY = h * .5;
+        maxR = Math.max(w, h) * (w < 700 ? 0.78 : 0.88);
+        if (!formation) formation = makeFormation();
+        build();
+      }
+
+      function build() {
+        particles = [];
+        anchors = [];
+
+        for (let i = 0; i < formation.count; i++) {
+          const arm = i % formation.arms;
+          const radial = Math.pow(rand(), formation.radialCurve);
+          const armPhase = (Math.PI * 2 * arm) / formation.arms;
+          const baseTurn = radial * Math.PI * formation.turns;
+          const jitter = (rand() - 0.5) * (formation.jitterAngle + radial * formation.jitterAngle);
+          const angle = armPhase + baseTurn + jitter;
+          particles.push({
+            glyph: pick(ascii),
+            z: i % 2 === 0 ? .12 + (i % 17) / 60 : .44 + (i % 19) / 65,
+            arm,
+            radial,
+            angle,
+            phase: rand() * Math.PI * 2,
+            wobble: formation.wobbleBase + rand() * 14,
+            wobbleSpeed: 0.00018 + rand() * 0.00042,
+            drift: 0.00003 + (1 - radial) * 0.000075,
+            stretchX: formation.stretchX * (0.94 + rand() * 0.18),
+            stretchY: formation.stretchY * (0.94 + rand() * 0.18),
+            radiusNoise: (rand() - 0.5) * formation.jitterRadius,
+            color: pick(currentTheme.palette),
+            brilliance: 0.18 + Math.pow(1 - radial, 1.25) * 0.74 + rand() * 0.18,
+            fontSize: 4.2 + Math.pow(1 - radial, 1.2) * 13 + rand() * 4.8,
+            glow: 4 + (5 + Math.pow(1 - radial, 1.2) * 13) * formation.glowBias * (0.7 + rand() * 1.2),
+            screenX: -9999,
+            screenY: -9999
+          });
+        }
+
+        for (let i = 0; i < formation.anchorCount; i++) {
+          const radial = 0.16 + rand() * 0.82;
+          anchors.push({
+            glyph: pick(anchorGlyphs),
+            z: .60 + (i % 11) / 34,
+            radial,
+            radius: radial * maxR,
+            angle: rand() * Math.PI * 2,
+            color: pick(currentTheme.palette),
+            fontSize: 12 + rand() * (w < 700 ? 12 : 22),
+            glow: 18 + rand() * 38,
+            speed: 0.00002 + rand() * 0.00004,
+            pulse: rand() * Math.PI * 2,
+            screenX: -9999,
+            screenY: -9999
+          });
+        }
+
+        bindRandomFact(true);
+      }
+
+      function drawBackground() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = currentTheme.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        for (const fog of currentTheme.fog) {
+          const rg = ctx.createRadialGradient(w * fog.x, h * fog.y, 0, w * fog.x, h * fog.y, Math.min(w, h) * fog.r);
+          rg.addColorStop(0, fog.color);
+          rg.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = rg;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        const gx = centerX + formation.coreOffsetX * 0.8;
+        const gy = centerY + formation.coreOffsetY * 0.8;
+        const halo = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.min(w, h) * 0.44);
+        for (const stop of currentTheme.halo) halo.addColorStop(stop.stop, stop.color);
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      function drawCore(t) {
+        const pulse = (Math.sin(t * 0.00035) + 1) * 0.5;
+        const gx = centerX + formation.coreOffsetX;
+        const gy = centerY + formation.coreOffsetY;
+        const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.min(w, h) * (0.16 + pulse * 0.014));
+        g.addColorStop(0.00, currentTheme.core[0]);
+        g.addColorStop(0.10, currentTheme.core[1]);
+        g.addColorStop(0.25, currentTheme.core[2]);
+        g.addColorStop(0.46, currentTheme.core[3]);
+        g.addColorStop(1.00, "rgba(0,0,0,0)");
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(gx, gy, Math.min(w, h) * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Shared perspective projection. Screen coordinates also drive original tracer and tracker attachment.
+      function projectDepth(x,y,z,t){
+        const f = .62 + z * .57;
+        const dx = Math.sin(t*.00019 + z*3) * (z-.35) * Math.min(w,h)*.05;
+        const dy = Math.cos(t*.00015 + z*2) * (z-.35) * Math.min(w,h)*.035;
+        return {x:centerX+(x-centerX)*f+dx,y:centerY+(y-centerY)*f+dy,scale:f};
+      }
+      const glyphCache = new Map();
+      function glyphSprite(glyph,size,color,glow){
+        const px=Math.max(4,Math.round(size/2)*2), blur=glow>12?12:5;
+        const key=[glyph,px,color.fill,blur].join('|');
+        if(glyphCache.has(key)) return glyphCache.get(key);
+        const cv=document.createElement('canvas');cv.width=cv.height=80;
+        const c=cv.getContext('2d');c.scale(2,2);c.font=px+'px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+        c.fillStyle=color.fill;c.shadowColor=color.glow;c.shadowBlur=blur;c.fillText(glyph,12,26);
+        if(glyphCache.size>=1000)glyphCache.delete(glyphCache.keys().next().value);
+        glyphCache.set(key,cv);return cv;
+      }
+      function drawParticles(t) {
+        const globalSpin = t * 0.000035;
+        const outwardRate = t * 0.000018;
+        const gx = centerX + formation.coreOffsetX;
+        const gy = centerY + formation.coreOffsetY;
+
+        for (const p of particles) {
+          const rLoop = (p.radial + outwardRate * (0.35 + (1 - p.radial) * 0.5)) % 1;
+          const depthZoom = 1 + .0325 * (1 + Math.sin(t * Math.PI / 22000));
+          const radius = (14 + Math.pow(rLoop, formation.radialCurve) * maxR + p.radiusNoise) * depthZoom;
+          const spiral = rLoop * Math.PI * formation.turns;
+          const angle = p.angle + globalSpin + spiral * formation.armTightness + p.drift * t;
+          const wobble = Math.sin(t * p.wobbleSpeed + p.phase) * p.wobble;
+          const {x,y,scale} = projectDepth(gx + Math.cos(angle)*radius*p.stretchX+wobble*.20,gy+Math.sin(angle)*radius*p.stretchY+wobble*.12,p.z,t);
+          p.screenX = x;
+          p.screenY = y;
+          if (x < -100 || x > w + 100 || y < -100 || y > h + 100) continue;
+
+          const coreBias = 1 - rLoop;
+          const alpha = Math.min(1, Math.max(0.10, p.brilliance * (0.34 + coreBias * 0.86)));
+          const size = p.fontSize * (0.78 + coreBias * 0.55) * scale;
+          const twinkle = 0.84 + Math.sin(t * 0.0008 + p.phase) * 0.16;
+
+          ctx.globalAlpha = alpha * twinkle * (.48 + p.z*.52);
+          const sprite=glyphSprite(p.glyph,size,p.color,p.glow*(.65+coreBias*.90));
+          ctx.drawImage(sprite,x-12,y-26,40,40);
+          ctx.globalAlpha=1;
+        }
+      }
+
+      function drawAnchors(t) {
+        const globalSpin = t * 0.000030;
+        const gx = centerX + formation.coreOffsetX;
+        const gy = centerY + formation.coreOffsetY;
+
+        for (const a of anchors) {
+          const angle = a.angle + globalSpin + a.speed * t;
+          const {x,y,scale} = projectDepth(gx+Math.cos(angle)*a.radius*(1+.0325*(1+Math.sin(t*Math.PI/22000)))*formation.stretchX*.95,gy+Math.sin(angle)*a.radius*(1+.0325*(1+Math.sin(t*Math.PI/22000)))*formation.stretchY*.82,a.z,t);
+          a.screenX = x;
+          a.screenY = y;
+          const pulse = 0.7 + (Math.sin(t * 0.0012 + a.pulse) + 1) * 0.22;
+
+          ctx.save();
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = a.color.fill;
+          ctx.shadowColor = a.color.glow;
+          ctx.shadowBlur = a.glow * pulse;
+          ctx.font = `${a.fontSize*scale}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+          ctx.fillText(a.glyph, x, y);
+          ctx.restore();
+        }
+      }
+
+      function getTrackedTarget() {
+        if (tracked.kind === "anchor") return anchors[tracked.index] || null;
+        return particles[tracked.index] || null;
+      }
+
+      function bindRandomFact(forceNewFact = false) {
+        let factIndex = tracked.factIndex ?? 0;
+        if (firstBind) {
+          factIndex = 0;
+          firstBind = false;
+          lastFactIndex = factIndex;
+        } else if (forceNewFact || lastFactIndex < 0) {
+          factIndex = Math.floor(Math.random() * facts.length);
+          if (facts.length > 1 && factIndex === lastFactIndex) factIndex = (factIndex + 1) % facts.length;
+          lastFactIndex = factIndex;
+        }
+        tracked.factIndex = factIndex;
+        trackerText.textContent = facts[factIndex].fact;
+
+        const useAnchor = Math.random() < 0.58 && anchors.length > 0;
+        if (useAnchor) {
+          tracked.kind = "anchor";
+          tracked.index = Math.floor(Math.random() * anchors.length);
+        } else {
+          let best = 0;
+          let bestScore = -1;
+          for (let i = 0; i < 20; i++) {
+            const idx = Math.floor(Math.random() * particles.length);
+            const p = particles[idx];
+            const score = p.brilliance + (1 - p.radial) * 0.75 + Math.random() * 0.1;
+            if (score > bestScore) {
+              bestScore = score;
+              best = idx;
+            }
+          }
+          tracked.kind = "particle";
+          tracked.index = best;
+        }
+        tracked.missingFrames = 0;
+      }
+
+      function updateTracker(t) {
+        if (!qaPopover.classList.contains("show") && t > tracked.nextSwitchAt) {
+          bindRandomFact(true);
+          tracked.nextSwitchAt = t + 6500 + Math.random() * 4500;
+        }
+
+        const target = getTrackedTarget();
+        if (!target) {
+          factTracker.classList.remove("visible");
+          factTracker.style.transform = "translate(-9999px, -9999px)";
+          return;
+        }
+
+        const x = target.screenX;
+        const y = target.screenY;
+        const margin = 36;
+        const visible = Number.isFinite(x) && Number.isFinite(y) && x > margin && x < w - margin && y > margin && y < h - margin;
+
+        if (!visible) {
+          tracked.missingFrames += 1;
+          if (tracked.missingFrames > 16) bindRandomFact(false);
+          factTracker.classList.remove("visible");
+          return;
+        }
+
+        tracked.missingFrames = 0;
+        factTracker.classList.add("visible");
+        const cardW=Math.min(w*.56,280), desired=x+38+cardW>w-10?x-cardW-30:x+38;
+        const cardX=Math.max(10,Math.min(w-cardW-10,desired));
+        const cardY=Math.max(58,Math.min(h-126,y-16));
+        factTracker.style.setProperty('--fact-left',`${cardX-x}px`);
+        factTracker.style.setProperty('--fact-top',`${cardY-y}px`);
+        factTracker.style.setProperty('--fact-line-left',cardX<x?'-38px':'13px');
+        factTracker.style.transform = `translate(${x}px, ${y}px)`;
+      }
+
+
+
+      const walletStorageKey = "wa-cha.tracer.wallet.v2";
+      const walletLegacyStorageKey = "wa-cha.tracer.wallet.v1";
+      const walletMaxItems = 160;
+      let walletCoins = loadWalletCoins();
+      const walletSelectedIds = new Set();
+
+      const waChaVault = {
+        mode: "local-only",
+        saveQoin(qoin) {
+          return {
+            status: "LOCAL_ONLY",
+            vault_id: qoin && qoin.qoin_id ? `LOCAL_VAULT_${qoin.qoin_id}` : "LOCAL_VAULT_PENDING",
+            note: "Backend vault disabled. Hidden intent-map metadata is stored in browser localStorage only."
+          };
+        },
+        saveComposite(qoin) {
+          return {
+            status: "LOCAL_ONLY",
+            vault_id: qoin && qoin.qoin_id ? `LOCAL_VAULT_COMPOSITE_${qoin.qoin_id}` : "LOCAL_VAULT_COMPOSITE_PENDING",
+            note: "Backend vault disabled. Composite parent-child traces are stored locally only."
+          };
+        }
+      };
+
+      function loadWalletCoins() {
+        try {
+          if (!window.localStorage) return [];
+          let raw = window.localStorage.getItem(walletStorageKey);
+          if (!raw) raw = window.localStorage.getItem(walletLegacyStorageKey);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          return parsed.slice(0, walletMaxItems).map(normalizeQoinRecord);
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function normalizeQoinRecord(record) {
+        const type = record.qoin_type === "composite_prompt" ? "mixed" : (record.tracer_type || record.type || "white");
+        const qoinId = record.qoin_id || record.id || `qoin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const title = record.visible_title || record.title || "Stored Qoin";
+        const body = record.full_original_content || record.body || "";
+        return {
+          qoin_id: qoinId,
+          id: qoinId,
+          created_at: record.created_at || record.collectedAt || new Date().toISOString(),
+          tracer_type: record.tracer_type || record.type || type,
+          tracer_color: record.tracer_color || type,
+          tracer_glyph: record.tracer_glyph || record.glyph || "□",
+          tracer_label: record.tracer_label || record.label || "qoin",
+          visible_title: title,
+          visible_excerpt: record.visible_excerpt || makeExcerpt(body || title, 96),
+          full_original_content: body,
+          hidden_intent_map_piece: record.hidden_intent_map_piece || record.combined_intent_map || buildIntentMapPieceFromType(type, title, body),
+          universal_prompt_excerpt: record.universal_prompt_excerpt || makeUniversalPromptExcerptFromType(type),
+          compatibility_tags: Array.isArray(record.compatibility_tags) ? record.compatibility_tags : tagsForQoinType(type),
+          source_trace_id: record.source_trace_id || record.tracerId || "LOCAL_TRACE_UNKNOWN",
+          combination_status: record.combination_status || (record.qoin_type === "composite_prompt" ? "composite" : "single"),
+          parent_qoin_ids: Array.isArray(record.parent_qoin_ids) ? record.parent_qoin_ids : [],
+          qoin_size: record.qoin_size || (record.qoin_type === "composite_prompt" ? "double" : "single"),
+          qoin_type: record.qoin_type || "tracer_qoin",
+          source_titles: Array.isArray(record.source_titles) ? record.source_titles : [],
+          source_types: Array.isArray(record.source_types) ? record.source_types : [],
+          source_colors: Array.isArray(record.source_colors) ? record.source_colors : [],
+          combined_universal_excerpts: Array.isArray(record.combined_universal_excerpts) ? record.combined_universal_excerpts : [],
+          generated_prompt: record.generated_prompt || "",
+          storage_status: record.storage_status || "LOCAL_ONLY",
+          vault_ref: record.vault_ref || null,
+          rarity: record.rarity || 1,
+          sightings: record.sightings || 1,
+          maxSightings: record.maxSightings || record.max_sightings || 1
+        };
+      }
+
+      function saveWalletCoins() {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(walletStorageKey, JSON.stringify(walletCoins.slice(0, walletMaxItems)));
+          }
+        } catch (_) {}
+      }
+
+      function makeExcerpt(value, max = 120) {
+        const text = String(value || "").replace(/\s+/g, " ").trim();
+        if (text.length <= max) return text;
+        return `${text.slice(0, Math.max(0, max - 1)).trim()}…`;
+      }
+
+      function qoinTypeColor(type) {
+        if (type === "gold") return "rgba(255,222,105,.84)";
+        if (type === "purple") return "rgba(214,154,255,.78)";
+        if (type === "black") return "rgba(121,232,255,.74)";
+        if (type === "mixed") return "rgba(255,238,178,.84)";
+        return "rgba(255,255,255,.78)";
+      }
+
+      function tagsForQoinType(type) {
+        if (type === "gold") return ["prompt-insight", "source-preservation", "bounded-expansion", "RWAL"];
+        if (type === "purple") return ["origin-lore", "build-story", "constraint-to-artifact"];
+        if (type === "black") return ["void-signal", "hidden-assumption", "boundary", "proof-gap"];
+        if (type === "mixed") return ["composite", "universal-prompt", "recombinable", "parent-trace"];
+        return ["fun-fact", "clarity", "learning", "reusable-thinking"];
+      }
+
+      function sourceClassForType(type) {
+        if (type === "gold") return "prompt_insight";
+        if (type === "purple") return "origin_build_lore";
+        if (type === "black") return "void_signal_hidden_gap";
+        if (type === "mixed") return "composite_prompt";
+        return "fun_fact_spark";
+      }
+
+      function makeUniversalPromptExcerptFromType(type) {
+        if (type === "gold") return "Preserve the source meaning, classify claims by evidence status, and convert the request into bounded action-intent-aim steps.";
+        if (type === "purple") return "Include origin constraints, implementation context, and build-story evidence without overstating proof or market validation.";
+        if (type === "black") return "Audit hidden assumptions, unresolved limits, proof gaps, contradictions, and places where the system must not invent the universe.";
+        if (type === "mixed") return "Combine the selected source chunks into a reusable prompt with role, task, constraints, acceptance tests, and unresolved limits.";
+        return "Clarify the user’s true goal, keep the output useful, and turn the idea into a small reusable artifact.";
+      }
+
+      function buildIntentMapPieceFromType(type, title, body) {
+        return {
+          action: type === "mixed" ? "combine selected Qoin prompt chunks" : "store tracer content as a Qoin prompt-building chunk",
+          intent: type === "mixed" ? "produce a reusable composite prompt without erasing parent Qoins" : "make a discovered field signal retrievable and reusable",
+          aim: type === "mixed" ? "create a double-size wallet prompt card that can be copied, reopened, and recombined" : "support later custom prompt construction from small source-preserving chunks",
+          source: `${sourceClassForType(type)}: ${title || "untitled"}`,
+          boundary: "Do not invent unsupported claims, do not erase source content, and do not imply backend vault persistence in local-only mode.",
+          compatibility: tagsForQoinType(type),
+          compression_motif: "_____ … ___ … __ .. _ ."
+        };
+      }
+
+      function makeQoinFromTracer(tracer) {
+        const type = tracer.type || "white";
+        const body = tracer.body || "";
+        const title = tracer.title || "Stored tracer";
+        const qoin = {
+          qoin_id: `qoin-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          created_at: new Date().toISOString(),
+          tracer_type: type,
+          tracer_color: type,
+          tracer_glyph: tracer.glyph || "□",
+          tracer_label: tracer.label || sourceClassForType(type),
+          visible_title: title,
+          visible_excerpt: makeExcerpt(body, 104),
+          full_original_content: body,
+          hidden_intent_map_piece: buildIntentMapPieceFromType(type, title, body),
+          universal_prompt_excerpt: makeUniversalPromptExcerptFromType(type),
+          compatibility_tags: tagsForQoinType(type),
+          source_trace_id: tracer.id || `TRACER_${Date.now()}`,
+          combination_status: "single",
+          parent_qoin_ids: [],
+          qoin_size: "single",
+          qoin_type: "tracer_qoin",
+          storage_status: "LOCAL_ONLY",
+          vault_ref: null,
+          rarity: tracer.rarity || 1,
+          sightings: tracer.sightings || 1,
+          maxSightings: tracer.maxSightings || 1
+        };
+        qoin.vault_ref = waChaVault.saveQoin(qoin);
+        return qoin;
+      }
+
+      function qoinDetailText(qoin) {
+        const intent = qoin.hidden_intent_map_piece || {};
+        const tags = Array.isArray(qoin.compatibility_tags) ? qoin.compatibility_tags.join(", ") : "";
+        const parents = Array.isArray(qoin.parent_qoin_ids) && qoin.parent_qoin_ids.length ? qoin.parent_qoin_ids.join(", ") : "none";
+        return [
+          qoin.full_original_content || qoin.generated_prompt || "",
+          "",
+          "— QOIN VAULT META —",
+          `Type: ${qoin.qoin_type || "tracer_qoin"}`,
+          `Source class: ${sourceClassForType(qoin.tracer_type || qoin.tracer_color || "white")}`,
+          `Tracer type: ${qoin.tracer_type || qoin.tracer_color || "mixed"}`,
+          `Glyph: ${qoin.tracer_glyph || "□"}`,
+          `Universal excerpt: ${qoin.universal_prompt_excerpt || ""}`,
+          `Prompt-use value: ${makeExcerpt(qoin.universal_prompt_excerpt || qoin.visible_excerpt || "", 180)}`,
+          `Compatibility: ${tags}`,
+          `Parent Qoins: ${parents}`,
+          `Storage: ${qoin.storage_status || "LOCAL_ONLY"}`,
+          "",
+          "— HIDDEN AIA INTENT MAP PIECE —",
+          `Action: ${intent.action || ""}`,
+          `Intent: ${intent.intent || ""}`,
+          `Aim: ${intent.aim || ""}`,
+          `Source: ${intent.source || ""}`,
+          `Boundary: ${intent.boundary || ""}`,
+          `Compatibility: ${Array.isArray(intent.compatibility) ? intent.compatibility.join(", ") : ""}`,
+          `Motif: ${intent.compression_motif || "_____ … ___ … __ .. _ ."}`
+        ].join("\n");
+      }
+
+      function openQoinDetail(qoin) {
+        const title = qoin.visible_title || qoin.title || "Stored Qoin";
+        openTracerPayload({
+          title,
+          body: qoinDetailText(qoin)
+        });
+      }
+
+      function getSelectedQoins() {
+        return walletCoins.filter((coin) => walletSelectedIds.has(coin.qoin_id || coin.id));
+      }
+
+      function updateWalletSelectionState() {
+        const selected = getSelectedQoins();
+        if (walletSelectedCount) {
+          walletSelectedCount.textContent = selected.length
+            ? `${selected.length} selected · combine two or more`
+            : "local square qoin-bits only";
+        }
+        if (walletCombine) walletCombine.disabled = selected.length < 2;
+      }
+
+      function toggleWalletSelection(qoinId) {
+        if (!qoinId) return;
+        if (walletSelectedIds.has(qoinId)) walletSelectedIds.delete(qoinId);
+        else walletSelectedIds.add(qoinId);
+        renderWallet();
+      }
+
+      function buildCompositePrompt(selected) {
+        const sourceLines = selected.map((coin, index) => {
+          return `${index + 1}. ${coin.visible_title || "Untitled Qoin"}\nSOURCE CONTENT:\n${coin.full_original_content || coin.generated_prompt || ""}\nUNIVERSAL EXCERPT:\n${coin.universal_prompt_excerpt || ""}`;
+        }).join("\n\n");
+
+        const excerpts = selected.map((coin, index) => `${index + 1}. ${coin.universal_prompt_excerpt || coin.visible_excerpt || ""}`).join("\n");
+
+        return [
+          "ROLE:",
+          "Act as a source-preserving Wa-cha prompt-construction engine.",
+          "",
+          "TASK:",
+          "Use the selected Qoin source chunks to produce a customized universal prompt.",
+          "",
+          "SOURCE PRESERVATION RULE:",
+          "Preserve the original meaning of every selected Qoin. Do not erase, overwrite, or silently contradict parent content.",
+          "",
+          "ACTION → INTENT → AIM STRUCTURE:",
+          "For each selected Qoin, identify the action being requested, the intent behind it, and the aim the final prompt must satisfy.",
+          "",
+          "SELECTED UNIVERSAL EXCERPTS:",
+          excerpts,
+          "",
+          "SOURCE QOIN CONTENT:",
+          sourceLines,
+          "",
+          "OUTPUT REQUIREMENTS:",
+          "- Produce one coherent reusable prompt.",
+          "- Include role, task, constraints, source-preservation rule, output format, acceptance tests, and unresolved limits.",
+          "- Label any contradiction instead of merging it silently.",
+          "- Avoid unsupported claims.",
+          "- Keep the result portable across future prompt chunks.",
+          "",
+          "CONSTRAINTS:",
+          "- Use only the selected Qoins as source material.",
+          "- Preserve parent-child traceability.",
+          "- Do not claim external validation, legal protection, or empirical proof unless supported.",
+          "",
+          "ACCEPTANCE TESTS:",
+          "AT_001: Every selected Qoin is represented in the prompt.",
+          "AT_002: The prompt includes role, task, constraints, output requirements, acceptance tests, and unresolved limits.",
+          "AT_003: Parent Qoin content is not erased.",
+          "AT_004: Unsupported claims are not introduced.",
+          "AT_005: Contradictions are labeled instead of hidden.",
+          "",
+          "UNRESOLVED LIMITS:",
+          "This prompt is assembled locally from wallet Qoins. Backend vault persistence, external validation, and production governance are not implied."
+        ].join("\n");
+      }
+
+      function buildCompositeQoin(selected) {
+        const now = new Date().toISOString();
+        const parentIds = selected.map((coin) => coin.qoin_id || coin.id);
+        const sourceTypes = selected.map((coin) => coin.tracer_type || coin.tracer_color || "white");
+        const generatedPrompt = buildCompositePrompt(selected);
+        const qoin = {
+          qoin_id: `qoin-composite-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          created_at: now,
+          qoin_type: "composite_prompt",
+          qoin_size: "double",
+          tracer_type: "mixed",
+          tracer_color: "mixed",
+          tracer_glyph: "▣",
+          tracer_label: "composite prompt",
+          parent_qoin_ids: parentIds,
+          source_titles: selected.map((coin) => coin.visible_title || "Untitled Qoin"),
+          source_types: sourceTypes,
+          source_colors: selected.map((coin) => coin.tracer_color || coin.tracer_type || "white"),
+          combined_intent_map: selected.map((coin) => coin.hidden_intent_map_piece || {}),
+          combined_universal_excerpts: selected.map((coin) => coin.universal_prompt_excerpt || ""),
+          generated_prompt: generatedPrompt,
+          visible_title: `Composite prompt · ${selected.length} Qoins`,
+          visible_excerpt: makeExcerpt(selected.map((coin) => coin.universal_prompt_excerpt || coin.visible_excerpt || "").join(" → "), 150),
+          full_original_content: generatedPrompt,
+          hidden_intent_map_piece: buildIntentMapPieceFromType("mixed", `Composite prompt · ${selected.length} Qoins`, generatedPrompt),
+          universal_prompt_excerpt: makeUniversalPromptExcerptFromType("mixed"),
+          compatibility_tags: ["composite", "universal-prompt", "recombinable", ...Array.from(new Set(selected.flatMap((coin) => coin.compatibility_tags || [])))].slice(0, 18),
+          source_trace_id: `COMPOSITE_FROM_${parentIds.join("_")}`,
+          combination_status: "composite",
+          storage_status: "LOCAL_ONLY",
+          vault_ref: null
+        };
+        qoin.vault_ref = waChaVault.saveComposite(qoin);
+        return qoin;
+      }
+
+      function combineSelectedQoins() {
+        const selected = getSelectedQoins();
+        if (selected.length < 2) return;
+        const composite = buildCompositeQoin(selected);
+        walletCoins.unshift(composite);
+        walletCoins = walletCoins.slice(0, walletMaxItems);
+        walletSelectedIds.clear();
+        saveWalletCoins();
+        renderWallet();
+        flashWalletButton();
+        openQoinDetail(composite);
+      }
+
+      function formatWalletTime(value) {
+        try {
+          return new Date(value).toLocaleString([], {
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (_) {
+          return "stored locally";
+        }
+      }
+
+      function updateWalletCount() {
+        if (walletCount) walletCount.textContent = String(walletCoins.length);
+        if (walletButton) walletButton.setAttribute("aria-label", `Open collected tracer wallet, ${walletCoins.length} qoin bits stored`);
+      }
+
+      function renderWallet() {
+        if (!walletItems) return;
+        walletItems.textContent = "";
+
+        walletSelectedIds.forEach((id) => {
+          if (!walletCoins.some((coin) => (coin.qoin_id || coin.id) === id)) walletSelectedIds.delete(id);
+        });
+
+        if (!walletCoins.length) {
+          const empty = document.createElement("p");
+          empty.className = "wallet-empty";
+          empty.textContent = "No Qoin-bits collected yet. Tap rare outline tracer squares to store local prompt-building chunks here.";
+          walletItems.appendChild(empty);
+          updateWalletCount();
+          updateWalletSelectionState();
+          return;
+        }
+
+        for (const coinRaw of walletCoins) {
+          const coin = normalizeQoinRecord(coinRaw);
+          const qoinId = coin.qoin_id || coin.id;
+          const item = document.createElement("article");
+          const top = document.createElement("div");
+          const title = document.createElement("h3");
+          const type = document.createElement("span");
+          const body = document.createElement("p");
+          const time = document.createElement("time");
+          const controls = document.createElement("div");
+          const selectBtn = document.createElement("button");
+          const openBtn = document.createElement("button");
+
+          const displayType = coin.qoin_type === "composite_prompt" ? "mixed composite" : (coin.tracer_type || coin.tracer_color || "white");
+          const cardType = coin.qoin_type === "composite_prompt" ? "mixed composite" : (coin.tracer_type || coin.tracer_color || "white");
+          const selected = walletSelectedIds.has(qoinId);
+
+          item.className = `wallet-item ${cardType} ${selected ? "selected" : ""}`.trim();
+          item.dataset.glyph = coin.tracer_glyph || "□";
+          item.setAttribute("role", "group");
+          item.setAttribute("aria-label", `${displayType} qoin: ${coin.visible_title || "Stored Qoin"}`);
+
+          if (coin.qoin_type === "composite_prompt" || coin.qoin_size === "double") {
+            item.style.setProperty("--qoinStripeA", qoinTypeColor(coin.source_colors?.[0] || coin.source_types?.[0] || "gold"));
+            item.style.setProperty("--qoinStripeB", qoinTypeColor(coin.source_colors?.[coin.source_colors.length - 1] || coin.source_types?.[coin.source_types.length - 1] || "purple"));
+          }
+
+          top.className = "wallet-item-top";
+          title.className = "wallet-item-title";
+          type.className = "wallet-item-type";
+          body.className = "wallet-item-body";
+          time.className = "wallet-item-time";
+          controls.className = "wallet-item-controls";
+          selectBtn.className = "wallet-mini-action";
+          openBtn.className = "wallet-mini-action";
+
+          title.textContent = coin.visible_title || "Stored Qoin";
+          type.textContent = coin.qoin_type === "composite_prompt"
+            ? `composite · ${coin.parent_qoin_ids.length || 0} qoins`
+            : `${coin.tracer_type || "qoin"} · ${coin.sightings || 1}/${coin.maxSightings || coin.sightings || 1}`;
+          body.textContent = coin.visible_excerpt || coin.universal_prompt_excerpt || coin.full_original_content || "";
+          time.dateTime = coin.created_at || "";
+          time.textContent = coin.created_at ? `Stored ${formatWalletTime(coin.created_at)}` : "Stored locally";
+
+          selectBtn.type = "button";
+          selectBtn.textContent = selected ? "selected" : "select";
+          selectBtn.setAttribute("aria-pressed", selected ? "true" : "false");
+          selectBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleWalletSelection(qoinId);
+          });
+
+          openBtn.type = "button";
+          openBtn.textContent = "open";
+          openBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openQoinDetail(coin);
+          });
+
+          item.addEventListener("click", () => openQoinDetail(coin));
+
+          top.append(title, type);
+          controls.append(selectBtn, openBtn);
+          item.append(top, body);
+
+          if (coin.qoin_type === "composite_prompt" && Array.isArray(coin.source_titles)) {
+            const sources = document.createElement("span");
+            sources.className = "wallet-composite-sources";
+            sources.textContent = `parents: ${coin.source_titles.map((x) => makeExcerpt(x, 18)).join(" + ")}`;
+            item.appendChild(sources);
+          }
+
+          item.append(time, controls);
+          walletItems.appendChild(item);
+        }
+
+        updateWalletCount();
+        updateWalletSelectionState();
+      }
+
+      function flashWalletButton() {
+        if (!walletButton) return;
+        walletButton.classList.remove("wallet-flash");
+        void walletButton.offsetWidth;
+        walletButton.classList.add("wallet-flash");
+        window.setTimeout(() => walletButton.classList.remove("wallet-flash"), 620);
+      }
+
+      function collectTracerCoin(tracer) {
+        const coin = makeQoinFromTracer(tracer);
+        walletCoins.unshift(coin);
+        walletCoins = walletCoins.slice(0, walletMaxItems);
+        saveWalletCoins();
+        renderWallet();
+        flashWalletButton();
+      }
+
+      function openWallet() {
+        if (!walletPanel || !walletButton) return;
+        renderWallet();
+        walletPanel.hidden = false;
+        walletButton.setAttribute("aria-expanded", "true");
+        requestAnimationFrame(() => walletPanel.classList.add("show"));
+      }
+
+      function closeWallet() {
+        if (!walletPanel || !walletButton) return;
+        walletPanel.classList.remove("show");
+        walletButton.setAttribute("aria-expanded", "false");
+        window.setTimeout(() => {
+          if (!walletPanel.classList.contains("show")) walletPanel.hidden = true;
+        }, 240);
+      }
+
+      function toggleWallet() {
+        if (!walletPanel) return;
+        if (walletPanel.hidden || !walletPanel.classList.contains("show")) openWallet();
+        else closeWallet();
+      }
+
+      function clearWallet() {
+        if (!walletCoins.length) return;
+        const approved = window.confirm("Clear locally stored Wa-cha tracer wallet Qoin-bits?");
+        if (!approved) return;
+        walletCoins = [];
+        walletSelectedIds.clear();
+        saveWalletCoins();
+        renderWallet();
+      }
+
+      function walletTextExport() {
+        if (!walletCoins.length) return "Wa-cha Qoin prompt wallet is empty.";
+        return walletCoins.map((coinRaw, idx) => {
+          const coin = normalizeQoinRecord(coinRaw);
+          const intent = coin.hidden_intent_map_piece || {};
+          return [
+            `#${idx + 1} | ${String(coin.qoin_type || "tracer_qoin").toUpperCase()} | ${coin.visible_title || "Stored Qoin"}`,
+            `Qoin ID: ${coin.qoin_id}`,
+            `Created: ${coin.created_at || "local"}`,
+            `Type: ${coin.tracer_type || coin.tracer_color || "mixed"}`,
+            `Label: ${coin.tracer_label || ""}`,
+            `Glyph: ${coin.tracer_glyph || ""}`,
+            `Size: ${coin.qoin_size || "single"}`,
+            `Parents: ${Array.isArray(coin.parent_qoin_ids) && coin.parent_qoin_ids.length ? coin.parent_qoin_ids.join(", ") : "none"}`,
+            "",
+            "VISIBLE EXCERPT:",
+            coin.visible_excerpt || "",
+            "",
+            "UNIVERSAL PROMPT EXCERPT:",
+            coin.universal_prompt_excerpt || "",
+            "",
+            "FULL ORIGINAL CONTENT:",
+            coin.full_original_content || coin.generated_prompt || "",
+            "",
+            "HIDDEN AIA INTENT MAP:",
+            `Action: ${intent.action || ""}`,
+            `Intent: ${intent.intent || ""}`,
+            `Aim: ${intent.aim || ""}`,
+            `Source: ${intent.source || ""}`,
+            `Boundary: ${intent.boundary || ""}`,
+            `Compatibility: ${Array.isArray(intent.compatibility) ? intent.compatibility.join(", ") : ""}`,
+            `Motif: ${intent.compression_motif || "_____ … ___ … __ .. _ ."}`
+          ].join("\n");
+        }).join("\n\n---\n\n");
+      }
+
+      async function copyWallet() {
+        const text = walletTextExport();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const area = document.createElement("textarea");
+            area.value = text;
+            area.setAttribute("readonly", "");
+            area.style.position = "fixed";
+            area.style.left = "-9999px";
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand("copy");
+            area.remove();
+          }
+          if (walletCopy) walletCopy.textContent = "copied";
+          window.setTimeout(() => { if (walletCopy) walletCopy.textContent = "copy"; }, 900);
+        } catch (_) {
+          if (walletCopy) walletCopy.textContent = "failed";
+          window.setTimeout(() => { if (walletCopy) walletCopy.textContent = "copy"; }, 900);
+        }
+      }
+
+      const tracerSettings = {
+        maxLive: 3,
+        spawnEvery: 16000,
+        ttl: 15000,
+        
+      };
+
+      const tracerLive = [];
+      let tracerSerial = 0;
+      let tracerLastSpawn = 0;
+      let tracerLastBlack = 0;
+      const tracerLoopState = {
+        startedAt: 0,
+        specialBurstUsed: false,
+        ultraBurstUsed: false
+      };
+
+      function resetTracerRarityLoop(now = performance.now()) {
+        tracerLoopState.startedAt = now;
+        tracerLoopState.specialBurstUsed = false;
+        tracerLoopState.ultraBurstUsed = false;
+      }
+
+      function syncTracerRarityLoop(now = performance.now()) {
+        if (!tracerLoopState.startedAt) resetTracerRarityLoop(now);
+      }
+
+      function clearLiveTracers() {
+        while (tracerLive.length) removeTracer(tracerLive[0].id);
+      }
+
+      function isVisibleAsciiTarget(target) {
+        return target && Number.isFinite(target.screenX) && Number.isFinite(target.screenY) &&
+          target.screenX > 24 && target.screenX < w - 24 && target.screenY > 74 && target.screenY < h - 24;
+      }
+
+      function selectTracerTarget() {
+        const candidates = [];
+        for (let i = 0; i < anchors.length; i++) {
+          if (isVisibleAsciiTarget(anchors[i])) candidates.push({ kind: "anchor", index: i, ref: anchors[i] });
+        }
+        for (let i = 0; i < particles.length; i += 3) {
+          if (isVisibleAsciiTarget(particles[i])) candidates.push({ kind: "particle", index: i, ref: particles[i] });
+        }
+        if (!candidates.length) return null;
+        candidates.sort((a, b) => {
+          const ab = a.kind === "anchor" ? 1.5 : (a.ref.brilliance || 0);
+          const bb = b.kind === "anchor" ? 1.5 : (b.ref.brilliance || 0);
+          return bb - ab;
+        });
+        const pool = candidates.slice(0, Math.min(36, candidates.length));
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function getTracerTarget(tracer) {
+        const list = tracer.targetKind === "anchor" ? anchors : particles;
+        return list[tracer.targetIndex] || null;
+      }
+
+      function spawnTimedTracer(now = performance.now()) {
+        if (!tracerLayer || !w || !h || qaPopover.classList.contains("show") || document.hidden) return;
+        if (tracerLastSpawn && now - tracerLastSpawn < tracerSettings.spawnEvery) return;
+        if (spawnTracer()) tracerLastSpawn = now;
+      }
+
+      function openTracerPayload(payload) {
+        qaFact.textContent = payload.title;
+        qaAnswer.textContent = payload.body;
+        if (payload && payload.promptject) {
+          qaPopover.dataset.promptject = "true";
+          const pct = Math.round((payload.rwal_score || 0) * 100);
+          if (!qaPopover.querySelector(".qa-rwal-meter")) {
+            const meter = document.createElement("div");
+            meter.className = "qa-rwal-meter";
+            qaFact.parentNode.insertBefore(meter, qaFact.nextSibling);
+          }
+          const meter = qaPopover.querySelector(".qa-rwal-meter");
+          if (meter) meter.textContent = `PromptJect tracer · RWAL ${pct}% · ${payload.rwal_verdict || "SCORED"}`;
+        } else {
+          delete qaPopover.dataset.promptject;
+          const meter = qaPopover.querySelector(".qa-rwal-meter");
+          if (meter) meter.remove();
+        }
+        qaPopover.hidden = false;
+        backdrop.hidden = false;
+        requestAnimationFrame(() => {
+          qaPopover.classList.add("show");
+          backdrop.classList.add("show");
+        });
+      }
+
+      function chooseTracerType() {
+        const roll = Math.random();
+        if (roll < 0.38) return "gold";
+        if (roll < 0.70) return "purple";
+        if (roll < 0.92) return "white";
+        return "black";
+      }
+
+      function tracerLabelFor(type, payload) {
+        if (payload && payload.promptject) return `RWAL ${Math.round((payload.rwal_score || 0) * 100)}%`;
+        if (type === "white") return "fun fact";
+        if (type === "gold") return "prompt insight";
+        if (type === "purple") return "build lore";
+        return "____ … ,,, ___ … __ … _ … ,,, .";
+      }
+
+      function tracerRarityFor(type) {
+        if (type === "white") return 1;
+        if (type === "gold") return 0.52;
+        if (type === "purple") return 0.34;
+        return 0.09;
+      }
+
+      function tracerSizeFor(type) {
+        return 30;
+      }
+
+      function tracerSightingsFor(type) {
+        return 1;
+      }
+
+      function tracerTtlFor(type, sightings = 1) {
+        if (type === "black") return 1000 + Math.random() * 2000;
+        return tracerSettings.ttl;
+      }
+
+      function makeTracerNode(tracer) {
+        const token = document.createElement("button");
+        const glyphSpan = document.createElement("span");
+        const labelSpan = document.createElement("span");
+
+        token.type = "button";
+        token.className = `tracer-token ${tracer.type}`;
+        if (tracer.promptject) {
+          token.dataset.promptject = "true";
+          token.dataset.rwalScore = String(tracer.rwal_score || 0);
+          token.style.setProperty("--rwalScore", String(tracer.rwal_score || 0));
+        }
+        token.setAttribute("aria-label", `${tracer.type} tracer: ${tracer.title}`);
+        token.style.minWidth = `${tracer.size}px`;
+        token.style.minHeight = `${tracer.size}px`;
+        token.style.setProperty("--rot", `${tracer.rot}deg`);
+
+        glyphSpan.className = "tracer-glyph";
+        glyphSpan.textContent = tracer.glyph;
+        token.appendChild(glyphSpan);
+
+        if (tracer.type === "black") {
+          const echoSpan = document.createElement("span");
+          echoSpan.className = "tracer-echo";
+          echoSpan.textContent = tracer.label;
+          token.appendChild(echoSpan);
+        } else {
+          labelSpan.className = "tracer-label";
+          labelSpan.textContent = tracer.label;
+          token.appendChild(labelSpan);
+        }
+
+        token.addEventListener("click", (e) => {
+          e.stopPropagation();
+          collectTracerCoin(tracer);
+          removeTracer(tracer.id);
+          openTracerPayload({ title: tracer.title, body: tracer.body });
+        });
+
+        return token;
+      }
+
+      function spawnTracer(type = chooseTracerType()) {
+        if (!tracerLayer || !w || !h) return false;
+
+        const target = selectTracerTarget();
+        if (!target) return false;
+
+        while (tracerLive.length >= tracerSettings.maxLive) removeTracer(tracerLive[0].id);
+
+        const payloads = tracerPayloads[type] || tracerPayloads.white;
+        const payload = payloads[Math.floor(Math.random() * payloads.length)];
+        const size = tracerSizeFor(type);
+        const maxSightings = tracerSightingsFor(type);
+        const ttl = tracerTtlFor(type, maxSightings);
+        const createdAt = performance.now();
+        const glyph = String(target.ref.glyph || "*");
+
+        const tracer = {
+          id: `tracer-${Date.now()}-${tracerSerial++}`,
+          type,
+          x: target.ref.screenX,
+          y: target.ref.screenY,
+          vx: 0,
+          vy: 0,
+          createdAt,
+          ttl,
+          sightings: 0,
+          maxSightings,
+          label: tracerLabelFor(type, payload),
+          title: payload.title,
+          body: payload.body,
+          promptject: !!payload.promptject,
+          promptject_id: payload.promptject_id || null,
+          rwal_score: payload.rwal_score || null,
+          rwal_verdict: payload.rwal_verdict || null,
+          rwal_binary: payload.rwal_binary || null,
+          rarity: tracerRarityFor(type),
+          size,
+          opacity: 0,
+          drift: 0,
+          pulse: Math.random() * Math.PI * 2,
+          glyph: payload.glyph || glyph,
+          rot: 0,
+          targetKind: target.kind,
+          targetIndex: target.index,
+          node: null,
+          tap: () => openTracerPayload(payload)
+        };
+
+        tracer.node = makeTracerNode(tracer);
+        tracerLayer.appendChild(tracer.node);
+        tracerLive.push(tracer);
+        return true;
+      }
+
+      function removeTracer(id) {
+        const idx = tracerLive.findIndex((tracer) => tracer.id === id);
+        if (idx < 0) return;
+        const [tracer] = tracerLive.splice(idx, 1);
+        if (tracer && tracer.node) tracer.node.remove();
+      }
+
+      function updateTracers(now) {
+        if (!tracerLayer) return;
+
+        for (let i = tracerLive.length - 1; i >= 0; i--) {
+          const tracer = tracerLive[i];
+          const age = now - tracer.createdAt;
+          const life = Math.max(0, Math.min(1, age / tracer.ttl));
+
+          if (life >= 1) {
+            removeTracer(tracer.id);
+            continue;
+          }
+
+          const target = getTracerTarget(tracer);
+          if (!isVisibleAsciiTarget(target)) {
+            removeTracer(tracer.id);
+            continue;
+          }
+
+          tracer.x = target.screenX;
+          tracer.y = target.screenY;
+          if (!tracer.promptject) tracer.glyph = String(target.glyph || tracer.glyph || "*");
+          const glyphNode = tracer.node.querySelector(".tracer-glyph");
+          if (glyphNode && glyphNode.textContent !== tracer.glyph) glyphNode.textContent = tracer.glyph;
+
+          const fadeIn = Math.min(1, life / 0.10);
+          const fadeOut = Math.min(1, (1 - life) / 0.20);
+          const pulse = 0.92 + Math.sin(now * 0.004 + tracer.pulse) * 0.08;
+          tracer.opacity = Math.max(0, Math.min(fadeIn, fadeOut)) * pulse;
+          const scale = 0.94 + Math.sin(now * 0.0037 + tracer.pulse) * 0.06;
+
+          tracer.node.style.left = `${tracer.x}px`;
+          tracer.node.style.top = `${tracer.y}px`;
+          tracer.node.style.setProperty("--opacity", tracer.opacity.toFixed(3));
+          tracer.node.style.setProperty("--scale", scale.toFixed(3));
+          tracer.node.style.setProperty("--rot", "0deg");
+          tracer.node.style.setProperty("--echoOpacity", "0");
+        }
+      }
+
+      function startTracerSystem() {
+        if (!tracerLayer) return;
+        resetTracerRarityLoop(performance.now());
+        tracerLastSpawn = 0;
+      }
+
+      function showPopover() {
+        const item = facts[tracked.factIndex];
+        qaFact.textContent = item.fact;
+        qaAnswer.textContent = item.answer;
+        qaPopover.hidden = false;
+        backdrop.hidden = false;
+        requestAnimationFrame(() => {
+          qaPopover.classList.add("show");
+          backdrop.classList.add("show");
+        });
+      }
+
+      function showOpeningPopover() {
+        qaFact.textContent = openingMessage.fact;
+        qaAnswer.textContent = openingMessage.answer;
+        qaPopover.hidden = false;
+        backdrop.hidden = false;
+        requestAnimationFrame(() => {
+          qaPopover.classList.add("show");
+          backdrop.classList.add("show");
+        });
+      }
+
+      function hidePopover() {
+        delete qaPopover.dataset.promptject;
+        const meter = qaPopover.querySelector(".qa-rwal-meter");
+        if (meter) meter.remove();
+        qaPopover.classList.remove("show");
+        backdrop.classList.remove("show");
+        window.setTimeout(() => {
+          if (!qaPopover.classList.contains("show")) { qaPopover.hidden = true; backdrop.hidden = true; }
+        }, 340);
+      }
+
+      function cycleNebulaTheme(forceDifferent = true) {
+        if (forceDifferent) {
+          const next = (themeIndex + 1 + Math.floor(Math.random() * (themes.length - 1))) % themes.length;
+          themeIndex = next;
+        } else {
+          themeIndex = (themeIndex + 1) % themes.length;
+        }
+        currentTheme = themes[themeIndex];
+        glyphCache.clear();
+        setThemeTokens();
+        clearLiveTracers();
+        build();
+      }
+
+      function newGalaxyFormation() {
+        seed = Math.random() * 100000;
+        clearLiveTracers();
+        formation = makeFormation();
+        build();
+        tracked.nextSwitchAt = performance.now() + 6000;
+      }
+
+      let fieldPaused = false;
+      let fieldPausedAt = 0;
+      let fieldPauseOffset = 0;
+      let fieldLast = 0;
+      const motionControl = document.getElementById("fieldMotion");
+      function drawFrame(realTime) {
+        requestAnimationFrame(drawFrame);
+        if (fieldPaused || document.hidden) return;
+        const t = realTime - fieldPauseOffset;
+        fieldLast = t;
+        drawBackground();
+        drawCore(t);
+        drawParticles(t);
+        drawAnchors(t);
+        updateTracker(realTime);
+        syncTracerRarityLoop(realTime);
+        spawnTimedTracer(realTime);
+        updateTracers(realTime);
+      }
+
+      function onPointerDown(e) {
+        pointerStart = { x: e.clientX, y: e.clientY, t: performance.now() };
+      }
+
+      function onPointerUp(e) {
+        if (!pointerStart) return;
+        const dx = e.clientX - pointerStart.x;
+        const dy = e.clientY - pointerStart.y;
+        const dt = performance.now() - pointerStart.t;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 32 && dt < 900) {
+          newGalaxyFormation();
+        } else if (!qaPopover.classList.contains("show")) {
+          cycleNebulaTheme(false);
+          tracked.nextSwitchAt = performance.now() + 3000;
+        }
+        pointerStart = null;
+      }
+
+      function cancelPointer() { pointerStart = null; }
+
+      factTracker.addEventListener("click", (e) => {
+        e.stopPropagation();
+        cycleNebulaTheme(true);
+        showPopover();
+        tracked.nextSwitchAt = performance.now() + 9000;
+      });
+      openingToken.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showOpeningPopover();
+      });
+      walletButton.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleWallet();
+      });
+      walletClose.addEventListener("click", closeWallet);
+      walletClear.addEventListener("click", clearWallet);
+      walletCopy.addEventListener("click", copyWallet);
+      if (walletCombine) walletCombine.addEventListener("click", combineSelectedQoins);
+      closePopover.addEventListener("click", hidePopover);
+      backdrop.addEventListener("click", hidePopover);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          hidePopover();
+          closeWallet();
+        }
+      });
+      window.addEventListener("resize", resize, { passive: true });
+      canvas.addEventListener("pointerdown", onPointerDown, { passive: true });
+      canvas.addEventListener("pointerup", onPointerUp, { passive: true });
+      canvas.addEventListener("pointercancel", cancelPointer, { passive: true });
+      canvas.addEventListener("pointerleave", cancelPointer, { passive: true });
+
+      motionControl.addEventListener("click", () => {
+        fieldPaused = !fieldPaused;
+        const now = performance.now();
+        if (fieldPaused) fieldPausedAt = now;
+        else fieldPauseOffset += now - fieldPausedAt;
+        document.querySelector(".scene").classList.toggle("field-paused",fieldPaused);
+        motionControl.setAttribute("aria-pressed",String(fieldPaused));
+        motionControl.setAttribute("aria-label",fieldPaused?"Resume galaxy animation":"Pause galaxy animation");
+        motionControl.textContent = fieldPaused?"▶":"Ⅱ";
+      });
+      document.getElementById("fieldReform").addEventListener("click", () => {
+        newGalaxyFormation();
+        if(fieldPaused){drawBackground();drawCore(fieldLast);drawParticles(fieldLast);drawAnchors(fieldLast);updateTracker(performance.now());}
+      });
+      document.getElementById("fieldFact").addEventListener("click",showPopover);
+      // Dialog focus restoration while preserving the original opening functions.
+      let returnFocus = null;
+      const popupObserver = new MutationObserver(() => {
+        const open = !qaPopover.hidden && qaPopover.classList.contains("show");
+        if(open && !returnFocus){returnFocus=document.activeElement;closePopover.focus({preventScroll:true});}
+        if(!open && returnFocus){const target=returnFocus;returnFocus=null;if(target.isConnected)target.focus({preventScroll:true});}
+      });
+      popupObserver.observe(qaPopover,{attributes:true,attributeFilter:["class","hidden"]});
+      setThemeTokens();
+      formation = makeFormation();
+      resize();
+      renderWallet();
+      tracked.nextSwitchAt = performance.now() + 4500;
+      startTracerSystem();
+      requestAnimationFrame(drawFrame);
+    })();
+  </script>
+
+<script>
+(()=>{'use strict';
+const films=[{"id": "00", "symbol": "*s", "title": "The Unasked Question", "youtube": "The Most Important Question You Never Asked AI", "thumb": "WHAT DID YOU FORGET?", "scenes": [["The Unasked Question", "What did you forget to ask?", "Every time you ask artificial intelligence to create something, there is a question hiding inside your question. What else needs to be considered for your request to succeed?", "crystal"], ["The visible request", "A website is more than its appearance.", "Imagine asking AI to build a website. You may describe its appearance and functionality. But what about security, mobile usability, performance, maintenance and the people who will actually use it?", "blueprint"], ["The invisible requirements", "Below the surface", "The instructions you provide represent only part of the objective. Important dependencies can remain unstated, not because they are unimportant, but because you may not yet know they exist.", "iceberg"], ["Universal applicability", "*s — Discover everything relevant", "WA-CHA introduces a symbolic operator called star-s. Its purpose is to discover everything legitimately applicable to accomplishing the objective, including necessary requirements that were never explicitly mentioned.", "symbol"], ["Discover what matters", "Necessary · Relevant · Required · Desired", "Necessary. Relevant. Required. Desired. Explicit. Implicit. Stated. Unstated. Each category expands the examination of your objective, helping uncover the conditions that contribute to a more complete result.", "rings"], ["Relevance is the boundary", "Applicability is not everything imaginable.", "This does not mean adding everything imaginable. Relevance matters. Every additional component must contribute to the intended outcome, satisfy a legitimate requirement or resolve an important dependency.", "prism"], ["Request → Discover → Organize", "Turn a request into a plan.", "Instead of simply requesting a website, instruct AI to discover the applicable design, technical and operational requirements. Then organize those requirements into a practical plan before beginning construction.", "graph"], ["One objective. Many disciplines.", "Design · Security · Performance · People", "Accessibility, performance, security, communication, maintenance and business objectives may each require a different examination. Their importance depends on the purpose of the website itself.", "towers"], ["AMAN", "As much as necessary", "WA-CHA uses AMAN to mean as many, or as much, as necessary. The objective is sufficient coverage, not unnecessary complexity. Stop expanding when additional components no longer provide meaningful value.", "spiral"], ["RWAL", "Discover. Evaluate. Verify.", "Discovered requirements still need evaluation. Are they relevant? Are they workable? Do they preserve the original intention? Can their fulfillment actually be verified? Discovery is the beginning, not the conclusion.", "grid"], ["Your first *s exercise", "Ask. Discover. Compare.", "Try this yourself. Give AI a simple objective. Ask it to discover all applicable requirements, explain why each matters and identify anything that remains uncertain. Compare the result with your original request.", "blocks"], ["Wa!:*s", "Everything that matters · wa-cha.com", "The difference between an instruction and a complete methodology may lie in what you never thought to ask. WA-CHA star-s. Discover everything that matters, and only what matters.", "seal"]]}, {"id": "01", "symbol": "-!!", "title": "The Thread of Intention", "youtube": "How to Stop Repeating Your AI Instructions", "thumb": "MAKE CONTEXT CONTINUE", "scenes": [["Meaning travels forward", "The thread of intention", "Human conversation is built upon continuity. We refer to what happened before, adjust what matters now and communicate meaning without constantly repeating everything we have said.", "thread"], ["Why repeat the entire specification?", "Preserve the context.", "Working with artificial intelligence can become repetitive when previous instructions must be reconstructed for every new request. What if continuation itself became a reusable procedural instruction?", "walls"], ["Immediate contextual definition", "-!! — Recover applicable meaning", "Introducing the WA-CHA contextual operator, dash-double-exclamation. It directs AI to identify the most relevant available context and interpret the current instruction within that context.", "symbol"], ["Current → Recent → Applicable", "Context has an order.", "The current instruction comes first. Then the immediate conversation, the nearest applicable definition and previously established constraints help determine what the continuation actually means.", "orbits"], ["Change what matters", "Preserve the rest.", "Imagine requesting a different color scheme for an existing design. The intended change concerns appearance. The established functionality, data and other requirements should not be discarded without reason.", "foundation"], ["OTF.DEF", "On-the-fly definition", "Contextual definition means resolving an instruction on the fly. The symbol gains its operational meaning from the active objective and the relevant information that is actually available.", "cards"], ["Resolve contradictions", "Current explicit instruction comes first.", "When instructions conflict, the latest applicable explicit direction normally takes precedence. Older requirements remain useful where they are compatible with the newly established objective.", "fork"], ["Unavailable context is not known context", "Make missing evidence visible.", "Context recovery has limits. Artificial intelligence may not possess every prior conversation or document. Missing information must be acknowledged rather than reconstructed as if it were a verified fact.", "constellation"], ["Preserve definitions and lineage", "Keep a recoverable record.", "Persistent definitions and accessible source files make continuation more reliable. They allow a later procedure to recover the intended meaning instead of relying exclusively on conversational memory.", "archive"], ["-!! × *s", "Recover meaning. Discover requirements.", "Combine contextual definition with star-s. First recover the intended objective. Then discover everything applicable to its completion. Together, these instructions support continuity without sacrificing scope.", "interlock"], ["Your contextual-continuity exercise", "Three requirements. One change.", "Try creating something with AI. Establish three requirements. Then request one specific modification while directing AI to preserve the other two. Examine whether the original intention survives the revision.", "versions"], ["Wa!:-!!", "Carry intention forward · wa-cha.com", "Intelligent continuation is not simply remembering words. It is recovering meaning, preserving relevant requirements and carrying intention forward. WA-CHA dash-double-exclamation.", "seal"]]}, {"id": "02", "symbol": "€", "title": "The Orchestra of Intelligence", "youtube": "Stop Asking AI to Think Like One Specialist", "thumb": "ORCHESTRATE INTELLIGENCE", "scenes": [["Capability requires coordination", "The orchestra of intelligence", "An orchestra is more than a collection of instruments. Its expressive power emerges when different contributions are coordinated toward a shared intention. Complex problems require a similar kind of coordination.", "orchestra"], ["One problem. Many disciplines.", "Engineering is only one perspective.", "Consider developing a digital product. Engineering alone is insufficient. Design, communication, security, accessibility and commercial strategy may each contribute essential parts of the complete solution.", "layers"], ["Assertive orchestration", "€ — Operational leadership, not currency", "WA-CHA uses the euro-shaped symbol as an orchestration operator. In this context, it represents operational leadership, coordination and the direction of applicable procedural functions, not currency.", "symbol"], ["The objective configures the team", "Discover applicable roles.", "Instead of assigning AI one permanent role, the orchestration instruction directs it to discover which perspectives and functional responsibilities are relevant to the objective currently being examined.", "constellation"], ["P.Dyn-Team", "Engineering · Design · Research · Verification", "One perspective examines engineering. Another examines design. Others evaluate communication, evidence and commercial requirements. Their contributions are coordinated into a single procedural framework.", "domains"], ["Define. Assign. Coordinate.", "Connect dependencies to deliverables.", "Coordination requires more than generating multiple opinions. The relevant tasks must be organized, dependencies recognized and responsibilities connected to measurable deliverables and acceptance criteria.", "bridge"], ["Resolve competing requirements", "Recognize the tradeoffs.", "Different objectives sometimes conflict. Greater visual complexity might increase rendering cost. Stronger security might introduce additional interaction. Orchestration helps identify and reconcile such tradeoffs.", "streams"], ["RRR", "Research. Reason. Resolve. Repair.", "Research the problem. Reason about the alternatives. Resolve contradictions. Repair deficiencies. WA-CHA combines these operations within a recurring refinement methodology known as RRR.", "control"], ["Functional roles, not invented credentials", "AI perspectives are not independent experts.", "These functional perspectives do not mean that independent human experts performed the work. They are AI-directed procedural roles. Their actual capabilities and verification depend on the available system.", "roles"], ["Orchestration within authorized scope", "Evidence · Permission · Human choice", "Operational leadership does not grant unlimited authority. External actions, sensitive decisions and irreversible changes remain subject to appropriate permissions, evidence and human choice.", "boundary"], ["Your orchestration exercise", "Discover roles. Assign tasks. Evaluate.", "Try describing a project to AI. Ask it to discover the relevant disciplines, identify their responsibilities, coordinate their dependencies and explain how the final result should be evaluated.", "planning"], ["Wa!:€", "Different capabilities. One direction. · wa-cha.com", "Do not simply request intelligence. Establish a methodology for coordinating intelligence toward your intended outcome. WA-CHA orchestration. Different capabilities, one coherent direction.", "seal"]]}, {"id": "03", "symbol": "P.Pp^***", "title": "The Procedure That Perfects Itself", "youtube": "The AI Procedure That Improves Itself", "thumb": "PERFECT THE PROCESS", "scenes": [["Improve the method of improvement", "A procedure can be refined, too.", "What if improvement were more than repeating a task? What if the method used to improve a creation could itself be examined, refined and improved?", "fractal"], ["Iteration", "Refine successive versions.", "Iteration means working through successive versions. Each version can incorporate lessons from the previous one. Instead of starting again blindly, the procedure preserves useful discoveries.", "evolution"], ["Recursion", "Refine constituent components.", "Recursion examines a problem through related smaller problems. A complex creation may contain components, which contain further components, each requiring its own examination and appropriate resolution.", "nested"], ["Iterative-recursive &&|| recursively-iterative", "Refine components and composition.", "Iterative-recursive refinement improves successive versions while examining their internal components. Recursively-iterative refinement examines nested components, repeatedly improving each before reintegrating them.", "matrix"], ["*s × -!! × €", "Three foundational operators", "WA-CHA combines three foundational operators. Star-s discovers relevant requirements. Dash-double-exclamation recovers contextual meaning. The orchestration symbol coordinates applicable perspectives and procedural functions.", "triad"], ["Intention → Procedure → Outcome", "A reusable procedural architecture", "Receive the intention. Understand the objective. Discover requirements. Organize dependencies. Evaluate alternatives. Coordinate execution. Verify the outcome. These operations form a reusable procedural architecture.", "pipeline"], ["RRR → Repair → Retest", "Modification is not necessarily improvement.", "When verification reveals a deficiency, investigate its cause. Select an appropriate repair. Retest the affected components, then examine the integrated result again. Do not confuse modification with improvement.", "repair"], ["Perfect*s!P.", "Select beneficial contextual variants.", "Different problems require different combinations of refinement. Corrective, preventative, exploratory and adaptive procedures can be selected wherever they contribute meaningful value.", "branches"], ["Contextually defined excellence", "Stop when acceptance is established.", "Perfection here does not mean an impossible guarantee of absolute flawlessness. It means satisfying contextually defined acceptance criteria within the available resources, evidence and practical constraints.", "bounded"], ["RWAL — Evidence before assertion", "Verified · Proposed · Incomplete · Unknown", "Preserve what has actually been established. Distinguish verified outcomes from predictions, simulations and unresolved questions. A methodology becomes more credible when its limitations remain visible.", "verify"], ["Your recursive-refinement exercise", "Decompose. Improve. Reintegrate. Verify.", "Try refining a document with AI. Define your acceptance criteria. Examine each section independently. Improve the entire document. Then test whether the original meaning and requirements remain intact.", "document"], ["AAIA-P.Pp^***", "A reusable procedural language · wa-cha.com", "Recursively perfect the components. Iteratively perfect their composition. Dynamically perfect the procedure that perfects them. WA-CHA. A reusable language for directing and refining human-AI work.", "seal"]]}];
+const $=id=>document.getElementById(id), dialog=$('spatialDialog'), content=$('spatialContent'), title=$('spatialTitle');
+let timer=null, returnTo=null, activeFilm=null, frame=0;
+const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+const add=(tag,text,cls)=>{const e=node(tag,text,cls);content.append(e);return e};
+function stop(){if(timer!==null){clearInterval(timer);timer=null;}}
+function setTitle(text){stop();activeFilm=null;title.textContent=text;content.replaceChildren();}
+function show(trigger){if(!dialog.open){returnTo=trigger;dialog.showModal();}if(trigger?.classList.contains('spatial-node'))trigger.setAttribute('aria-expanded','true');$('spatialClose').focus();}
+function btn(text,fn,parent=content){const b=node('button',text);b.type='button';b.addEventListener('click',fn);parent.append(b);return b;}
+function live(){const a=node('a','Open current WA-CHA.com ↗');a.href='https://www.wa-cha.com/';a.target='_blank';a.rel='noopener noreferrer';content.append(a);}
+function describe(text){add('p',text);}
+function showFilm(f){setTitle(f.title);activeFilm=f;frame=0;add('p','Recovered original instructional script · new local scene presentation','status');const screen=add('div',undefined,'film-screen');const glyph=node('div',f.symbol,'film-glyph'), heading=node('h3'), sub=node('p');screen.append(glyph,heading,sub);const narration=add('p');narration.setAttribute('aria-label','Scene narration transcript');const controls=add('div',undefined,'film-controls');let play, output;function render(){const scene=f.scenes[frame];heading.textContent=scene[0];sub.textContent=scene[1];narration.textContent=scene[2];output.textContent=`${frame+1} / ${f.scenes.length}`;}
+btn('‹ Previous',()=>{frame=(frame+f.scenes.length-1)%f.scenes.length;render()},controls);play=btn('Play scenes',()=>{if(timer!==null){stop();play.textContent='Play scenes';return;}if(frame===f.scenes.length-1){frame=0;render()}play.textContent='Pause scenes';timer=setInterval(()=>{if(frame===f.scenes.length-1){stop();play.textContent='Play scenes';return}frame++;render()},15000)},controls);btn('Next ›',()=>{frame=(frame+1)%f.scenes.length;render()},controls);output=node('output');controls.append(output);render();add('p','Text-based animated scene player. Original MP4 and audio assets are not bundled.','status');btn('All four lessons',()=>cinema(false));}
+function cinema(kinetic){setTitle(kinetic?'[!] Kinetic ASCII cinema':'…,,—-* ASCII cinema');describe('Four recovered instructional scripts, each presented in twelve navigable scenes.');for(const f of films)btn(`${f.symbol} · ${f.title}`,()=>showFilm(f));add('p','Original production 14-film collections were not recovered. These four scene presentations are newly compiled from the recovered scripts, not the original films.','status');live();}
+function depth(){setTitle('ASCII-Galaxy spatial synthesis');const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 330 225');svg.setAttribute('class','spatial-diagram');svg.setAttribute('role','img');svg.setAttribute('aria-label','Six spatial layers from deep space to interactive foreground');const put=(tag,attrs,txt)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt)el.textContent=txt;svg.append(el)};put('text',{x:10,y:15,fill:'#d9f7f6','font-size':10},'Deep space');for(let i=0;i<6;i++){let x=10+i*18,y=26+i*16;put('path',{d:`M${x} ${y} h175 l48 48 h-175 Z`,fill:'#0c2733','fill-opacity':.45,stroke:'#367f90','stroke-width':1.2});for(let j=0;j<7;j++)put('text',{x:x+12+(j*23)%156,y:y+12+(j*11)%28,fill:'#75adb4','font-size':8},'+');}put('text',{x:105,y:172,fill:'#d9f7f6','font-size':10},'Interactive foreground');put('path',{d:'M165 179 V190',stroke:'#75adb4'});put('rect',{x:50,y:190,width:230,height:27,rx:7,fill:'#0a212b',stroke:'#367f90'});put('text',{x:165,y:202,fill:'#d9f7f6','font-size':10,'text-anchor':'middle'},'Unified perspective renderer');put('text',{x:165,y:212,fill:'#a8c3c9','font-size':7,'text-anchor':'middle'},'Depth · velocity · glyph · intent · interaction');content.append(svg);for(const x of ['Z0 · Deep-space glyphs — distant perspective','Z1 · Constellation glyphs — near perspective','Z2 · ASCII-Tracers — collectible overlays','Z3 · ASCII-Trackers — fact anchors','Z4 · Symbolic orbit — navigation','Z5 · Context panels — dialogs and wallet'])add('p',x);describe('Galaxy particles and anchors share the perspective projection; original tracer and tracker logic uses the projected screen coordinates. Navigation and dialogs are fixed interface planes.');}
+function select(id){switch(id){case 'question':return showFilm(films[0]);case 'thread':return showFilm(films[1]);case 'orchestra':return showFilm(films[2]);case 'procedure':return showFilm(films[3]);case 'kinetic':return cinema(true);case 'q':setTitle('[Q] · STOQIT / Qoin');describe('Collect ASCII tracer Qoin-bits and combine selected local items into reusable prompt content.');add('p','Local collectible wallet only. Purchased balances, daily grants, Stripe and paid entitlements are not verified or enabled in this candidate.','status');btn('Open local wallet',()=>{dialog.close();$('walletButton').click()});live();return;case 'harvest':setTitle('[H] · Harvest Loop');describe('Harvest Loop is an existing WA-CHA project. Its production content and original 25-film collection were not recovered in this build.');live();return;case 'tracer':setTitle('<!> · ASCII-Tracer field');describe('Original galaxy, tracer collection and fact tracking remain active behind this panel.');btn('Regenerate galaxy',()=>{$('fieldReform').click()});btn('Pause / resume galaxy',()=>{$('fieldMotion').click()});btn('View current fact',()=>{dialog.close();$('fieldFact').click()});btn('Depth architecture',depth);return;}}
+for(const b of document.querySelectorAll('.spatial-node'))b.addEventListener('click',()=>{select(b.dataset.node);show(b)});
+$('fieldCinema').addEventListener('click',()=>{cinema(false);show($('fieldCinema'))});$('fieldDepth').addEventListener('click',()=>{depth();show($('fieldDepth'))});$('spatialCore').addEventListener('click',()=>$('openingToken').click());$('spatialClose').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{stop();for(const b of document.querySelectorAll('.spatial-node'))b.setAttribute('aria-expanded','false');if(returnTo?.isConnected&&!$('qaPopover').classList.contains('show')&&$('walletPanel').hidden)returnTo.focus({preventScroll:true});returnTo=null;});
+})();
+</script>
+</body>
+</html>
